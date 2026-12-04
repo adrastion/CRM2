@@ -181,8 +181,8 @@ import {
   authenticatePlatformViewer,
   requirePlatformWrite,
 } from '../middleware/superAdminAuth';
-import {
 import { toUserFacingError } from '../utils/userFacingError';
+import {
   downloadSchoolImportTemplate,
   importSchoolExcel,
   schoolImportUpload,

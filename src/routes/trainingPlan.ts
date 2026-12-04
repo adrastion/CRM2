@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { authenticate, requireOwnerOrTrainer } from '../middleware/auth';
-import {
 import { toUserFacingError } from '../utils/userFacingError';
+import {
   listExercises,
   createExercise,
   updateExercise,

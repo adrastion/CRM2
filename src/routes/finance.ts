@@ -17,8 +17,8 @@ import {
   getFinanceRefs,
   correctMembershipAccrual,
 } from '../controllers/financeController';
-import {
 import { toUserFacingError } from '../utils/userFacingError';
+import {
   listPaymentMethods,
   createPaymentMethod,
   updatePaymentMethod,

@@ -132,8 +132,8 @@ import {
   getPlatformNewsImage,
   listPlatformNewsForRole,
 } from '../controllers/platformChangelogController';
-import {
 import { toUserFacingError } from '../utils/userFacingError';
+import {
   attachIdeaActorFromPortal,
   createFeatureIdea,
   listMyFeatureIdeas,

@@ -3,8 +3,8 @@ import multer from 'multer';
 import { authenticate, requireOwnerAdminOrTrainer } from '../middleware/auth';
 import { checkSubscriptionLimit } from '../middleware/subscriptionLimits';
 import { ensureUploadDir, uniqueUploadFilename } from '../utils/fileStorage';
-import {
 import { toUserFacingError } from '../utils/userFacingError';
+import {
   getTrainers,
   getTrainerById,
   createTrainer,

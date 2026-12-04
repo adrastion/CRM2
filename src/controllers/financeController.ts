@@ -5,8 +5,8 @@ import { asyncHandler } from '../middleware/errorHandler';
 import { FinanceService, FinanceDirection } from '../services/financeService';
 import { accrueForPayment } from '../services/trainerSalaryService';
 import { badRequest, forbidden } from '../utils/httpError';
-import {
 import { toUserFacingError } from '../utils/userFacingError';
+import {
   notifyClientDebt,
   notifyClientPaymentReceived,
   notifyFinanceChange,
