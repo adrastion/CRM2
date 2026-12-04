@@ -14,7 +14,7 @@ function getActorScope(req: any): ActorScope {
   if (req.marketer?.id) return { kind: 'marketer', marketerId: req.marketer.id };
   const schoolTenantId = req.promoCodeAdminTenantId || req.tenantId;
   if (!schoolTenantId) {
-    const err: any = new Error('Требуется ID организации');
+    const err: any = new Error('Требуется организация');
     err.statusCode = 400;
     throw err;
   }
@@ -163,7 +163,7 @@ export const createReferralLink = asyncHandler(async (req: AuthenticatedRequest,
     scope.kind === 'marketer' ? scope.marketerId : providedMarketerId || null;
 
   if (!name?.trim() || !url?.trim()) {
-    res.status(400).json({ success: false, error: 'Укажите название и URL' });
+    res.status(400).json({ success: false, error: 'Укажите название и ссылку' });
     return;
   }
 

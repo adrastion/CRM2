@@ -238,10 +238,11 @@ export async function backfillGroupMonthlyCharges(params: {
   let created = 0;
 
   for (const membership of group.memberships) {
-    // Абонемент «с даты X» — начисляем всем активным с этой даты (не с даты ввода в CRM)
+    // Поднимаем дату только если она пустая или РАНЬШЕ plan.effectiveFrom.
+    // Никогда не сдвигаем назад более позднюю дату, выбранную при зачислении.
     if (
       !membership.billingEffectiveFrom ||
-      membership.billingEffectiveFrom.getTime() > plan.effectiveFrom.getTime()
+      membership.billingEffectiveFrom.getTime() < plan.effectiveFrom.getTime()
     ) {
       await prisma.groupMembership.update({
         where: {
@@ -1072,7 +1073,7 @@ export const deletePayment = async (req: AuthenticatedRequest, res: Response) =>
     const { id } = req.params;
     const tenantId = req.tenant?.id;
     if (!tenantId) {
-      res.status(400).json({ success: false, error: 'Требуется ID организации' });
+      res.status(400).json({ success: false, error: 'Требуется организация' });
       return;
     }
 
@@ -1156,7 +1157,7 @@ export const createMonthlyPayments = async (req: AuthenticatedRequest, res: Resp
     if (!tenantId) {
       res.status(400).json({
         success: false,
-        error: 'Требуется ID организации'
+        error: 'Требуется организация'
       });
       return;
     }

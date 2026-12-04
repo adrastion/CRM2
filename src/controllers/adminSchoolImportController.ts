@@ -60,7 +60,7 @@ export const importSchoolExcel = asyncHandler(
 
     const file = req.file;
     if (!file?.buffer?.length) {
-      res.status(400).json({ success: false, error: 'Приложите Excel-файл' });
+      res.status(400).json({ success: false, error: 'Приложите файл Excel' });
       return;
     }
 

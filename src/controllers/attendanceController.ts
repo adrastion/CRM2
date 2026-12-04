@@ -377,7 +377,7 @@ export const createAttendance = async (req: AuthenticatedRequest, res: Response)
     if (!clientId || !trainingId || !status) {
       res.status(400).json({
         success: false,
-        error: 'Требуются ID клиента, ID тренировки и статус'
+        error: 'Укажите клиента, тренировку и статус'
       });
       return;
     }
@@ -718,7 +718,7 @@ export const bulkUpdateAttendance = async (req: AuthenticatedRequest, res: Respo
     if (!trainingId || !Array.isArray(attendances)) {
       res.status(400).json({
         success: false,
-        error: 'Требуются ID тренировки и массив отметок'
+        error: 'Укажите тренировку и список отметок'
       });
       return;
     }
@@ -749,7 +749,7 @@ export const bulkUpdateAttendance = async (req: AuthenticatedRequest, res: Respo
 
       if (!clientId || !status) {
         console.warn(`Skipping attendance record: missing clientId or status`, att);
-        errors.push({ clientId, error: 'Не указаны clientId или status' });
+        errors.push({ clientId, error: 'Не указаны клиент или статус посещения' });
         continue;
       }
 
@@ -928,7 +928,7 @@ export const exportAttendanceExcel = async (req: AuthenticatedRequest, res: Resp
   try {
     const tenantId = req.tenant?.id;
     if (!tenantId) {
-      res.status(400).json({ success: false, error: 'Требуется ID организации' });
+      res.status(400).json({ success: false, error: 'Требуется организация' });
       return;
     }
 
@@ -937,7 +937,7 @@ export const exportAttendanceExcel = async (req: AuthenticatedRequest, res: Resp
     if (!['trainer', 'client', 'group'].includes(scope) || !entityId) {
       res.status(400).json({
         success: false,
-        error: 'Укажите scope=trainer|client|group и id',
+        error: 'Укажите область (тренер, клиент или группа) и идентификатор',
       });
       return;
     }
@@ -948,7 +948,7 @@ export const exportAttendanceExcel = async (req: AuthenticatedRequest, res: Resp
       from = new Date(String(req.query.from));
       to = new Date(String(req.query.to));
       if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) {
-        res.status(400).json({ success: false, error: 'Некорректный период from/to' });
+        res.status(400).json({ success: false, error: 'Некорректный период «с» / «по»' });
         return;
       }
       to.setHours(23, 59, 59, 999);

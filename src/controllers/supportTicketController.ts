@@ -802,7 +802,7 @@ export const clientCreateSupportTicket = asyncHandler(async (req: ClientRequest,
     return;
   }
   if (channel && channel !== 'SUPPORT') {
-    res.status(400).json({ success: false, error: 'channel должен быть SUPPORT' });
+    res.status(400).json({ success: false, error: 'Канал должен быть «Поддержка»' });
     return;
   }
   const accountCreatedAt = await resolveAccountCreatedAt(req);
@@ -1336,7 +1336,7 @@ export const staffRegisterCallRecording = asyncHandler(async (req: any, res: Res
   };
   if (!ticketId) {
     fs.unlinkSync(file.path);
-    res.status(400).json({ success: false, error: 'Требуется ticketId' });
+    res.status(400).json({ success: false, error: 'Укажите номер обращения' });
     return;
   }
   const ticket = await prisma.supportTicket.findUnique({ where: { id: ticketId } });
@@ -1744,12 +1744,12 @@ export const superAdminCreateKnowledgeArticle = asyncHandler(async (req: any, re
   }
   const aud = String(audience || 'all').toLowerCase();
   if (!KNOWLEDGE_AUDIENCES.has(aud)) {
-    res.status(400).json({ success: false, error: 'audience: school|marketer|client|all' });
+    res.status(400).json({ success: false, error: 'Аудитория: школа, маркетолог, клиент или все' });
     return;
   }
   const icon = iconKey != null && String(iconKey).trim() ? String(iconKey).trim() : null;
   if (icon && !KNOWLEDGE_ICON_KEYS.has(icon)) {
-    res.status(400).json({ success: false, error: 'Некорректный iconKey' });
+    res.status(400).json({ success: false, error: 'Некорректная иконка' });
     return;
   }
   const article = await prisma.supportKnowledgeArticle.create({
@@ -1799,7 +1799,7 @@ export const superAdminUpdateKnowledgeArticle = asyncHandler(async (req: any, re
   if (body.audience !== undefined) {
     const aud = String(body.audience || '').toLowerCase();
     if (!KNOWLEDGE_AUDIENCES.has(aud)) {
-      res.status(400).json({ success: false, error: 'audience: school|marketer|client|all' });
+      res.status(400).json({ success: false, error: 'Аудитория: школа, маркетолог, клиент или все' });
       return;
     }
     data.audience = aud;
@@ -1813,7 +1813,7 @@ export const superAdminUpdateKnowledgeArticle = asyncHandler(async (req: any, re
   if (body.iconKey !== undefined) {
     const icon = body.iconKey != null && String(body.iconKey).trim() ? String(body.iconKey).trim() : null;
     if (icon && !KNOWLEDGE_ICON_KEYS.has(icon)) {
-      res.status(400).json({ success: false, error: 'Некорректный iconKey' });
+      res.status(400).json({ success: false, error: 'Некорректная иконка' });
       return;
     }
     data.iconKey = icon;
@@ -1998,7 +1998,7 @@ export const superAdminUpdateSupportAutoReplySettings = asyncHandler(
     if (body.supportOnlineMinutes !== undefined) {
       const n = Number(body.supportOnlineMinutes);
       if (!Number.isFinite(n) || n < 1 || n > 120) {
-        res.status(400).json({ success: false, error: 'supportOnlineMinutes: 1–120' });
+        res.status(400).json({ success: false, error: 'Время онлайн поддержки: от 1 до 120 минут' });
         return;
       }
       data.supportOnlineMinutes = Math.round(n);

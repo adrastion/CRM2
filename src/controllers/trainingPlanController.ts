@@ -342,7 +342,7 @@ export const createTemplate = asyncHandler(
     const kind = String(req.body?.kind || '').toUpperCase();
     if (!title) throw badRequest('Укажите название', 'title');
     if (!['WARMUP', 'WORKOUT'].includes(kind)) {
-      throw badRequest('kind: WARMUP или WORKOUT', 'kind');
+      throw badRequest('Тип: разминка или основная часть', 'kind');
     }
     const items = Array.isArray(req.body?.items) ? req.body.items : [];
     const row = await prisma.workoutTemplate.create({
@@ -383,7 +383,7 @@ export const updateTemplate = asyncHandler(
     }
     if (req.body?.kind != null) {
       const kind = String(req.body.kind).toUpperCase();
-      if (!['WARMUP', 'WORKOUT'].includes(kind)) throw badRequest('kind: WARMUP или WORKOUT');
+      if (!['WARMUP', 'WORKOUT'].includes(kind)) throw badRequest('Тип: разминка или основная часть');
       data.kind = kind;
     }
 
@@ -546,8 +546,8 @@ export const createCycle = asyncHandler(
       ? [...new Set((req.body.groupIds as unknown[]).map(String).filter(Boolean))]
       : [];
     if (!groupIds.length) throw badRequest('Выберите группы', 'groupIds');
-    await assertGroupsAccessible(user, tenantId, groupIds).catch((e) => {
-      throw forbidden(e.message || 'Нет доступа к группе');
+    await assertGroupsAccessible(user, tenantId, groupIds).catch(() => {
+      throw forbidden('Нет доступа к группе');
     });
 
     const dateFrom = new Date(req.body?.dateFrom);
@@ -555,7 +555,7 @@ export const createCycle = asyncHandler(
     if (Number.isNaN(dateFrom.getTime()) || Number.isNaN(dateTo.getTime())) {
       throw badRequest('Укажите корректный диапазон дат');
     }
-    if (dateTo < dateFrom) throw badRequest('dateTo раньше dateFrom');
+    if (dateTo < dateFrom) throw badRequest('Дата окончания раньше даты начала');
 
     const title = req.body?.title ? String(req.body.title).trim() : '';
     if (!title) throw badRequest('Укажите название цикла', 'title');
@@ -635,8 +635,8 @@ export const previewCycleDraft = asyncHandler(
       ? [...new Set((req.body.groupIds as unknown[]).map(String).filter(Boolean))]
       : [];
     if (!groupIds.length) throw badRequest('Выберите группы');
-    await assertGroupsAccessible(user, tenantId, groupIds).catch((e) => {
-      throw forbidden(e.message || 'Нет доступа');
+    await assertGroupsAccessible(user, tenantId, groupIds).catch(() => {
+      throw forbidden('Нет доступа');
     });
     const dateFrom = new Date(req.body?.dateFrom);
     const dateTo = new Date(req.body?.dateTo);
@@ -712,7 +712,7 @@ export const upsertSessionPlan = asyncHandler(
           data: items.map((it: any, idx: number) => {
             const section = String(it.section || 'MAIN').toUpperCase();
             if (!['WARMUP', 'MAIN'].includes(section)) {
-              throw badRequest('section: WARMUP или MAIN');
+              throw badRequest('Раздел: разминка или основная часть');
             }
             return {
               planId,
@@ -745,12 +745,12 @@ export const applyTemplateToSession = asyncHandler(
     const sectionRaw = String(req.body?.section || '').toUpperCase();
     const replace = req.body?.replace !== false;
 
-    if (!templateId) throw badRequest('templateId обязателен');
+    if (!templateId) throw badRequest('Укажите шаблон');
     const section =
       sectionRaw === 'WARMUP' || sectionRaw === 'MAIN'
         ? sectionRaw
         : null;
-    if (!section) throw badRequest('section: WARMUP или MAIN');
+    if (!section) throw badRequest('Раздел: разминка или основная часть');
 
     const training = await prisma.training.findFirst({
       where: { id: trainingId, tenantId },

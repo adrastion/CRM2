@@ -43,8 +43,6 @@ import {
   format,
   isToday,
   isTomorrow,
-  isWithinInterval,
-  startOfDay,
   startOfWeek,
   endOfWeek,
 } from 'date-fns';
@@ -156,10 +154,15 @@ function parseSubtasks(raw: StaffTaskRow['subtasks']): Array<{ id: string; title
 function formatDue(iso: string | null | undefined) {
   if (!iso) return 'Без срока';
   const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return 'Без срока';
   const time = format(d, 'HH:mm');
   if (isToday(d)) return `Сегодня, ${time}`;
   if (isTomorrow(d)) return `Завтра, ${time}`;
   return format(d, 'd MMM, HH:mm', { locale: ru });
+}
+
+function taskAssignees(t: StaffTaskRow) {
+  return Array.isArray(t.assignees) ? t.assignees : [];
 }
 
 function formatBytes(n: number) {
@@ -207,10 +210,10 @@ const TasksBoard: React.FC<Props> = ({
     return {
       all: active.length,
       mine: active.filter(
-        (t) => t.createdByUserId === uid || t.assignees.some((a) => a.userId === uid)
+        (t) => t.createdByUserId === uid || taskAssignees(t).some((a) => a.userId === uid)
       ).length,
       byMe: active.filter((t) => t.createdByUserId === uid).length,
-      toMe: active.filter((t) => t.assignees.some((a) => a.userId === uid)).length,
+      toMe: active.filter((t) => taskAssignees(t).some((a) => a.userId === uid)).length,
       favorites: active.filter((t) => t.favorite).length,
       archive: tasks.filter((t) => t.archived).length,
       projects: PROJECTS.reduce(
@@ -230,12 +233,14 @@ const TasksBoard: React.FC<Props> = ({
 
     if (nav === 'mine' && currentUserId) {
       list = list.filter(
-        (t) => t.createdByUserId === currentUserId || t.assignees.some((a) => a.userId === currentUserId)
+        (t) =>
+          t.createdByUserId === currentUserId ||
+          taskAssignees(t).some((a) => a.userId === currentUserId)
       );
     } else if (nav === 'byMe' && currentUserId) {
       list = list.filter((t) => t.createdByUserId === currentUserId);
     } else if (nav === 'toMe' && currentUserId) {
-      list = list.filter((t) => t.assignees.some((a) => a.userId === currentUserId));
+      list = list.filter((t) => taskAssignees(t).some((a) => a.userId === currentUserId));
     } else if (nav === 'favorites') {
       list = list.filter((t) => t.favorite);
     }
@@ -245,7 +250,7 @@ const TasksBoard: React.FC<Props> = ({
     }
 
     if (staffFilter.length) {
-      list = list.filter((t) => t.assignees.some((a) => staffFilter.includes(a.userId)));
+      list = list.filter((t) => taskAssignees(t).some((a) => staffFilter.includes(a.userId)));
     }
 
     list.sort((a, b) => {
@@ -274,20 +279,24 @@ const TasksBoard: React.FC<Props> = ({
     const weekStart = startOfWeek(now, { weekStartsOn: 1 });
     const weekEnd = endOfWeek(now, { weekStartsOn: 1 });
 
+    const afterTomorrow = endOfDay(addDays(now, 1));
+    const weekEndDay = endOfDay(weekEnd);
+
     for (const t of filtered) {
       if (!t.dueAt) {
         noDue.push(t);
         continue;
       }
       const d = new Date(t.dueAt);
+      if (Number.isNaN(d.getTime())) {
+        noDue.push(t);
+        continue;
+      }
       if (isToday(d)) today.push(t);
       else if (isTomorrow(d)) tomorrow.push(t);
-      else if (
-        isWithinInterval(d, { start: startOfDay(addDays(now, 2)), end: endOfDay(weekEnd) }) &&
-        d >= weekStart
-      ) {
+      else if (d > afterTomorrow && d <= weekEndDay && d >= weekStart) {
         thisWeek.push(t);
-      } else if (d > weekEnd) later.push(t);
+      } else if (d > weekEndDay) later.push(t);
       else thisWeek.push(t);
     }
 
@@ -329,7 +338,7 @@ const TasksBoard: React.FC<Props> = ({
     selected &&
     (isOwner ||
       selected.createdByUserId === currentUserId ||
-      selected.assignees.some((a) => a.userId === currentUserId));
+      taskAssignees(selected).some((a) => a.userId === currentUserId));
 
   const persist = async (patch: Record<string, unknown>) => {
     if (!selected || !canEdit) return;
@@ -734,7 +743,9 @@ const TasksBoard: React.FC<Props> = ({
                       }}
                     />
                     <Stack direction="row" spacing={-0.6} sx={{ ml: 0.5 }}>
-                      {t.assignees.slice(0, 3).map((a) => (
+                      {taskAssignees(t)
+                        .slice(0, 3)
+                        .map((a) => (
                         <Avatar
                           key={a.userId}
                           sx={{
@@ -747,7 +758,7 @@ const TasksBoard: React.FC<Props> = ({
                             border: '2px solid #fff',
                           }}
                         >
-                          {initials(a.user)}
+                          {initials(a.user || { firstName: '?', lastName: '' })}
                         </Avatar>
                       ))}
                     </Stack>
@@ -852,7 +863,7 @@ const TasksBoard: React.FC<Props> = ({
                 <Typography sx={{ fontSize: 12, fontWeight: 700, color: '#8B93A7' }}>Исполнители</Typography>
               </Stack>
               <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap">
-                {selected.assignees.map((a) => (
+                {taskAssignees(selected).map((a) => (
                   <Avatar
                     key={a.userId}
                     sx={{
@@ -863,9 +874,9 @@ const TasksBoard: React.FC<Props> = ({
                       bgcolor: '#E8EEFF',
                       color: colors.primary,
                     }}
-                    title={personName(a.user)}
+                    title={personName(a.user || { firstName: '?', lastName: '' })}
                   >
-                    {initials(a.user)}
+                    {initials(a.user || { firstName: '?', lastName: '' })}
                   </Avatar>
                 ))}
                 {canEdit && (

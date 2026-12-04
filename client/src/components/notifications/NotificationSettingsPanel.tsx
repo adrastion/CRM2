@@ -195,7 +195,7 @@ const NotificationSettingsPanel: React.FC<Props> = ({
     try {
       if (subscribed) {
         const ok = await unsubscribeActorPush(channel);
-        if (!ok) throw new Error('unsubscribe failed');
+        if (!ok) throw new Error('Не удалось отписаться от уведомлений');
         setSubscribed(false);
         patchLocal({ pushMasterEnabled: false });
         try {

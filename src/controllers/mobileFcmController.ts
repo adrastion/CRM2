@@ -21,7 +21,7 @@ export async function registerMobileFcm(req: AuthenticatedRequest, res: Response
 
     const token = String(req.body?.token || '').trim();
     if (!token) {
-      return res.status(400).json({ success: false, error: 'token обязателен' });
+      return res.status(400).json({ success: false, error: 'Требуется токен устройства' });
     }
 
     const platform = req.body?.platform ? String(req.body.platform) : null;
@@ -45,7 +45,7 @@ export async function registerMobileFcm(req: AuthenticatedRequest, res: Response
       },
     });
 
-    return res.json({ success: true, message: 'FCM токен зарегистрирован' });
+    return res.json({ success: true, message: 'Токен устройства зарегистрирован' });
   } catch (error) {
     console.error('[mobileFcm] register error:', error);
     return res.status(500).json({ success: false, error: 'Не удалось зарегистрировать токен' });
@@ -61,7 +61,7 @@ export async function unregisterMobileFcm(req: AuthenticatedRequest, res: Respon
 
     const token = String(req.body?.token || '').trim();
     if (!token) {
-      return res.status(400).json({ success: false, error: 'token обязателен' });
+      return res.status(400).json({ success: false, error: 'Требуется токен устройства' });
     }
 
     await prisma.mobileDeviceToken.deleteMany({
@@ -72,7 +72,7 @@ export async function unregisterMobileFcm(req: AuthenticatedRequest, res: Respon
       },
     });
 
-    return res.json({ success: true, message: 'FCM токен удалён' });
+    return res.json({ success: true, message: 'Токен устройства удалён' });
   } catch (error) {
     console.error('[mobileFcm] unregister error:', error);
     return res.status(500).json({ success: false, error: 'Не удалось удалить токен' });

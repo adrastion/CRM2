@@ -14,6 +14,7 @@ import {
   safeUnlink,
 } from '../utils/fileStorage';
 import {
+import { toUserFacingError } from '../utils/userFacingError';
   SALARY_SCHEMES,
   SalaryScheme,
   schemeToLegacyType,
@@ -329,7 +330,7 @@ export const createTrainer = async (req: AuthenticatedRequest, res: Response) =>
     if (!req.tenant?.id) {
       res.status(400).json({
         success: false,
-        error: 'Требуется ID тенанта'
+        error: 'Требуется организация'
       });
       return;
     }
@@ -371,7 +372,7 @@ export const createTrainer = async (req: AuthenticatedRequest, res: Response) =>
     }
 
     if (!normalizedEmail) {
-      res.status(400).json({ success: false, error: 'Укажите email' });
+      res.status(400).json({ success: false, error: 'Укажите электронную почту' });
       return;
     }
     if (!password || String(password).length < 6) {
@@ -388,13 +389,17 @@ export const createTrainer = async (req: AuthenticatedRequest, res: Response) =>
       if (existingUser.trainer) {
         res.status(400).json({
           success: false,
-          error: 'Тренер с таким email уже существует в этой школе',
+          error: 'Тренер с таким адресом электронной почты уже существует в этой школе',
         });
         return;
       }
       res.status(400).json({
         success: false,
-        error: `Email уже занят сотрудником (${existingUser.role}) в этой школе. Укажите другой email или измените роль существующего пользователя`,
+        error: `Электронная почта уже занята сотрудником (${
+          ({ OWNER: 'владелец', ADMIN: 'администратор', TRAINER: 'тренер', PROMOTER: 'промоутер' } as Record<string, string>)[
+            existingUser.role
+          ] || 'сотрудник'
+        }) в этой школе. Укажите другой адрес или измените роль существующего пользователя`,
       });
       return;
     }
@@ -488,7 +493,7 @@ export const createTrainer = async (req: AuthenticatedRequest, res: Response) =>
     if (error?.code === 'P2002') {
       res.status(400).json({
         success: false,
-        error: 'Этот email уже занят в этой школе. Укажите другой адрес',
+        error: 'Этот адрес электронной почты уже занят в этой школе. Укажите другой адрес',
       });
       return;
     }
@@ -726,7 +731,7 @@ export const updateTrainer = async (req: AuthenticatedRequest, res: Response) =>
       if (emailTaken) {
         res.status(400).json({
           success: false,
-          error: 'Этот email уже занят в этой школе. Укажите другой адрес',
+          error: 'Этот адрес электронной почты уже занят в этой школе. Укажите другой адрес',
         });
         return;
       }
@@ -824,7 +829,7 @@ export const updateTrainer = async (req: AuthenticatedRequest, res: Response) =>
     if (error?.code === 'P2002') {
       res.status(400).json({
         success: false,
-        error: 'Этот email уже занят в этой школе. Укажите другой адрес',
+        error: 'Этот адрес электронной почты уже занят в этой школе. Укажите другой адрес',
       });
       return;
     }
@@ -905,7 +910,7 @@ export const addBranchToTrainer = async (req: AuthenticatedRequest, res: Respons
     if (!branchId) {
       res.status(400).json({
         success: false,
-        error: 'Требуется ID филиала'
+        error: 'Требуется филиал'
       });
       return;
     }
@@ -1206,7 +1211,7 @@ export const postTrainerSalaryLedger = async (req: AuthenticatedRequest, res: Re
     res.status(201).json({ success: true, data: result, message: 'Запись в журнале создана' });
   } catch (error: any) {
     console.error('Post salary ledger error:', error);
-    res.status(400).json({ success: false, error: error?.message || 'Не удалось создать запись в журнале' });
+    res.status(400).json({ success: false, error: toUserFacingError(error, 'Не удалось создать запись в журнале') });
   }
 };
 
@@ -1246,7 +1251,7 @@ export const backfillSalaryFromAttendance = async (req: AuthenticatedRequest, re
       return;
     }
     if (!req.tenant?.id) {
-      res.status(400).json({ success: false, error: 'Требуется ID тенанта' });
+      res.status(400).json({ success: false, error: 'Требуется организация' });
       return;
     }
     const result = await backfillTrainingVisitAccruals(req.tenant.id);
@@ -1269,7 +1274,7 @@ export const backfillSalaryFromPayments = async (req: AuthenticatedRequest, res:
       return;
     }
     if (!req.tenant?.id) {
-      res.status(400).json({ success: false, error: 'Требуется ID тенанта' });
+      res.status(400).json({ success: false, error: 'Требуется организация' });
       return;
     }
     const result = await backfillPaymentAccruals(req.tenant.id);
@@ -1388,7 +1393,7 @@ export const updateTrainerNotificationSettings = async (req: AuthenticatedReques
       if (isNaN(time) || time < 0 || time > 1439) {
         return res.status(400).json({
           success: false,
-          error: 'Некорректное allTrainingsTime. Допустимо от 0 до 1439 минут'
+          error: 'Некорректное суммарное время тренировок. Допустимо от 0 до 1439 минут'
         });
       }
     }
@@ -1399,7 +1404,7 @@ export const updateTrainerNotificationSettings = async (req: AuthenticatedReques
       if (!validPeriods.includes(notificationPeriod)) {
         return res.status(400).json({
           success: false,
-          error: 'Некорректный notificationPeriod. Допустимо: tomorrow, week, month'
+          error: 'Некорректный период уведомления. Допустимо: завтра, неделя, месяц'
         });
       }
     }
@@ -1410,7 +1415,7 @@ export const updateTrainerNotificationSettings = async (req: AuthenticatedReques
       if (isNaN(minutes) || minutes < 0) {
         return res.status(400).json({
           success: false,
-          error: 'Некорректный reminderBeforeMinutes. Укажите положительное число'
+          error: 'Некорректное напоминание. Укажите положительное число минут'
         });
       }
     }

@@ -133,6 +133,7 @@ import {
   listPlatformNewsForRole,
 } from '../controllers/platformChangelogController';
 import {
+import { toUserFacingError } from '../utils/userFacingError';
   attachIdeaActorFromPortal,
   createFeatureIdea,
   listMyFeatureIdeas,
@@ -163,7 +164,7 @@ router.post(
   (req, res, next) => {
     portalReceiptUpload.single('file')(req, res, (err) => {
       if (err) {
-        res.status(400).json({ success: false, error: err.message || 'Ошибка загрузки' });
+        res.status(400).json({ success: false, error: toUserFacingError(err, 'Ошибка загрузки') });
         return;
       }
       next();
@@ -177,7 +178,7 @@ router.post(
   (req, res, next) => {
     portalReceiptUpload.single('file')(req, res, (err) => {
       if (err) {
-        res.status(400).json({ success: false, error: err.message || 'Ошибка загрузки' });
+        res.status(400).json({ success: false, error: toUserFacingError(err, 'Ошибка загрузки') });
         return;
       }
       next();
@@ -217,7 +218,7 @@ router.post(
   (req, res, next) => {
     portalDocUpload.single('file')(req, res, (err) => {
       if (err) {
-        res.status(400).json({ success: false, error: err.message || 'Ошибка загрузки' });
+        res.status(400).json({ success: false, error: toUserFacingError(err, 'Ошибка загрузки') });
         return;
       }
       next();
@@ -236,7 +237,7 @@ router.post(
   (req, res, next) => {
     portalCertUpload.single('file')(req, res, (err) => {
       if (err) {
-        res.status(400).json({ success: false, error: err.message || 'Ошибка загрузки' });
+        res.status(400).json({ success: false, error: toUserFacingError(err, 'Ошибка загрузки') });
         return;
       }
       next();

@@ -39,6 +39,17 @@ import { useAuth } from '../contexts/AuthContext';
 import { colors, radii, typography } from '../theme/tokens';
 import { FAQ_CONTENT, FaqTopic } from '../content/faqContent';
 
+/** Безопасный рендер inline Markdown `**bold**` без dangerouslySetInnerHTML. */
+function renderFaqAnswer(text: string): React.ReactNode {
+  const parts = String(text || '').split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, i) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return <strong key={i}>{part.slice(2, -2)}</strong>;
+    }
+    return <React.Fragment key={i}>{part}</React.Fragment>;
+  });
+}
+
 type FaqTab = 'questions' | 'materials';
 
 const tabFromHash = (hash: string): FaqTab => (hash === '#materials' ? 'materials' : 'questions');
@@ -396,6 +407,7 @@ const FAQ: React.FC = () => {
                         </AccordionSummary>
                         <AccordionDetails sx={{ px: 2.5, pb: 2.25, pt: 0, bgcolor: '#FAFBFD' }}>
                           <Typography
+                            component="div"
                             sx={{
                               whiteSpace: 'pre-wrap',
                               fontSize: 14,
@@ -404,7 +416,7 @@ const FAQ: React.FC = () => {
                               overflowWrap: 'anywhere',
                             }}
                           >
-                            {item.answer}
+                            {renderFaqAnswer(item.answer)}
                           </Typography>
                         </AccordionDetails>
                       </Accordion>

@@ -477,7 +477,7 @@ const Settings: React.FC = () => {
         if (updateUser && user) {
           updateUser({ ...user, emailVerified: true });
         }
-        setVerifyNotice('Email уже подтверждён');
+        setVerifyNotice('Электронная почта уже подтверждена');
       } else {
         setVerifyNotice(result.message || 'Код отправлен на почту');
       }
@@ -501,7 +501,7 @@ const Settings: React.FC = () => {
         updateUser({ ...user, emailVerified: true });
       }
       setVerifyCode('');
-      setVerifyNotice(result.message || 'Email подтверждён');
+      setVerifyNotice(result.message || 'Электронная почта подтверждена');
     } catch (err: any) {
       setError(err?.response?.data?.error || 'Неверный код');
     } finally {

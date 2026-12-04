@@ -182,6 +182,7 @@ import {
   requirePlatformWrite,
 } from '../middleware/superAdminAuth';
 import {
+import { toUserFacingError } from '../utils/userFacingError';
   downloadSchoolImportTemplate,
   importSchoolExcel,
   schoolImportUpload,
@@ -341,7 +342,7 @@ router.post(
   (req, res, next) => {
     schoolImportUpload.single('file')(req, res, (err) => {
       if (err) {
-        res.status(400).json({ success: false, error: err.message || 'Ошибка загрузки файла' });
+        res.status(400).json({ success: false, error: toUserFacingError(err, 'Ошибка загрузки файла') });
         return;
       }
       next();

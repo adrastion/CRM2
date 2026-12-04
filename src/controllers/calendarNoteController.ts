@@ -25,7 +25,7 @@ export const listCalendarNotes = asyncHandler(
     const competitionId = req.query.competitionId ? String(req.query.competitionId) : undefined;
 
     if (!trainingId && !schoolEventId && !competitionId) {
-      throw badRequest('Укажите trainingId, schoolEventId или competitionId');
+      throw badRequest('Укажите тренировку, событие школы или соревнование');
     }
 
     const notes = await prisma.calendarNote.findMany({
@@ -55,7 +55,7 @@ export const createCalendarNote = asyncHandler(
 
     const links = [trainingId, schoolEventId, competitionId].filter(Boolean);
     if (links.length !== 1) {
-      throw badRequest('Укажите ровно одну связь: trainingId, schoolEventId или competitionId');
+      throw badRequest('Укажите только одну связь: тренировку, событие школы или соревнование');
     }
 
     if (trainingId) {

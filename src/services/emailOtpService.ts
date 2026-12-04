@@ -50,7 +50,7 @@ export class EmailOtpService {
     accountId?: string | null;
   }): Promise<{ code: string; email: string }> {
     const email = normalizeEmail(params.email);
-    if (!email) throw badRequest('Укажите корректный email', 'email');
+    if (!email) throw badRequest('Укажите корректный адрес электронной почты', 'email');
 
     const where = scopedOtpWhere({ ...params, email });
 
@@ -95,7 +95,7 @@ export class EmailOtpService {
   }): Promise<{ email: string }> {
     const email = normalizeEmail(params.email);
     const code = String(params.code || '').trim();
-    if (!email) throw badRequest('Укажите корректный email', 'email');
+    if (!email) throw badRequest('Укажите корректный адрес электронной почты', 'email');
     if (!/^\d{6}$/.test(code)) throw badRequest('Введите 6-значный код', 'code');
 
     const where = scopedOtpWhere({ ...params, email });

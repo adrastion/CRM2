@@ -52,7 +52,7 @@ export function hasCertificateFile(value: unknown): boolean {
 function parseDataUrl(dataUrl: string): { mime: string; buffer: Buffer } {
   const match = dataUrl.trim().match(/^data:([^;]+);base64,(.+)$/i);
   if (!match) {
-    throw new Error('Некорректный data URL');
+    throw new Error('Некорректные данные файла');
   }
   const mime = match[1].toLowerCase().trim();
   const buffer = Buffer.from(match[2], 'base64');

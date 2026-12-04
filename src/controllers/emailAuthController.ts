@@ -9,7 +9,7 @@ import { unauthorized } from '../utils/httpError';
 import Joi from 'joi';
 import { validate } from '../middleware/validation';
 
-const NEUTRAL = 'Если аккаунт с этим email существует, мы отправили код на почту';
+const NEUTRAL = 'Если аккаунт с этим адресом существует, мы отправили код на почту';
 
 /** Сессия staff / client / parent из Authorization Bearer. */
 export type AnyAuthSession =
@@ -96,7 +96,7 @@ export const verifyEmailCode = asyncHandler(async (req: Request, res: Response<A
 export const legacyResetPasswordUnavailable = asyncHandler(async (_req: Request, res: Response<ApiResponse>) => {
   res.status(400).json({
     success: false,
-    error: 'Сброс по ссылке больше не поддерживается. Запросите код на email через «Забыли пароль?»',
+    error: 'Сброс по ссылке больше не поддерживается. Запросите код на почту через «Забыли пароль?»',
   });
 });
 

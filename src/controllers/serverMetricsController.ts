@@ -108,7 +108,7 @@ export const getServerMetricsVapidKey = asyncHandler(async (
   if (!publicKey) {
     res.status(503).json({
       success: false,
-      error: 'Push-уведомления не настроены (отсутствуют VAPID-ключи)',
+      error: 'Push-уведомления не настроены на сервере',
     });
     return;
   }
@@ -131,7 +131,7 @@ export const subscribeSuperAdminPush = asyncHandler(async (
   if (!getVapidPublicKey()) {
     res.status(503).json({
       success: false,
-      error: 'Push-уведомления не настроены',
+      error: 'Всплывающие уведомления не настроены',
     });
     return;
   }
@@ -175,7 +175,7 @@ export const unsubscribeSuperAdminPush = asyncHandler(async (
 
   const endpoint = req.body?.endpoint || req.body?.subscription?.endpoint;
   if (!endpoint) {
-    res.status(400).json({ success: false, error: 'Требуется endpoint' });
+    res.status(400).json({ success: false, error: 'Не указан адрес подписки на уведомления' });
     return;
   }
 

@@ -120,7 +120,7 @@ export function attachSupportCallSocket(httpServer: HttpServer): Server {
     socket.on('join-ticket', async (ticketId: string, cb?: (r: { ok: boolean; error?: string; role?: JoinRole; peersInRoom?: number }) => void) => {
       try {
         if (typeof ticketId !== 'string' || !ticketId) {
-          cb?.({ ok: false, error: 'Требуется ticketId' });
+          cb?.({ ok: false, error: 'Укажите номер обращения' });
           return;
         }
         const ticket = await prisma.supportTicket.findUnique({ where: { id: ticketId } });

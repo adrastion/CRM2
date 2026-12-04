@@ -25,7 +25,7 @@ export const checkSubscriptionLimit = (resource: ResourceType) => {
     if (!req.tenant?.id) {
       res.status(400).json({
         success: false,
-        error: 'Требуется ID организации',
+        error: 'Требуется организация',
       });
       return;
     }
@@ -57,7 +57,7 @@ export const checkSubscriptionActive = asyncHandler(async (
   if (!req.tenant?.id) {
     res.status(400).json({
       success: false,
-      error: 'Требуется ID организации',
+      error: 'Требуется организация',
     });
     return;
   }

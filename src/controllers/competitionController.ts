@@ -1,6 +1,7 @@
 import { prisma } from '../lib/prisma';
 import { Request, Response } from 'express';
 import { AuthenticatedRequest } from '../types';
+import { toUserFacingError } from '../utils/userFacingError';
 
 // Get all competitions
 export const getCompetitions = async (req: AuthenticatedRequest, res: Response) => {
@@ -100,7 +101,7 @@ export const getCompetitions = async (req: AuthenticatedRequest, res: Response) 
     console.error('Get competitions error:', error);
     res.status(500).json({
       success: false,
-      error: error?.message || 'Не удалось получить список соревнований',
+      error: toUserFacingError(error, 'Не удалось получить список соревнований'),
       details: error
     });
   }
@@ -293,7 +294,7 @@ export const createCompetition = async (req: AuthenticatedRequest, res: Response
     console.error('Create competition error:', error);
     res.status(500).json({
       success: false,
-      error: error?.message || 'Не удалось создать соревнование',
+      error: toUserFacingError(error, 'Не удалось создать соревнование'),
       details: error?.meta || error
     });
   }
@@ -507,7 +508,7 @@ export const updateCompetition = async (req: AuthenticatedRequest, res: Response
     console.error('Update competition error:', error);
     res.status(500).json({
       success: false,
-      error: error?.message || 'Не удалось обновить соревнование',
+      error: toUserFacingError(error, 'Не удалось обновить соревнование'),
       details: error?.meta || error
     });
   }
@@ -545,7 +546,7 @@ export const deleteCompetition = async (req: AuthenticatedRequest, res: Response
     console.error('Delete competition error:', error);
     res.status(500).json({
       success: false,
-      error: error?.message || 'Не удалось удалить соревнование'
+      error: toUserFacingError(error, 'Не удалось удалить соревнование')
     });
   }
 };
@@ -583,7 +584,7 @@ export const addCompetitionResult = async (req: AuthenticatedRequest, res: Respo
     console.error('Add competition result error:', error);
     res.status(500).json({
       success: false,
-      error: error?.message || 'Не удалось добавить результат соревнования'
+      error: toUserFacingError(error, 'Не удалось добавить результат соревнования')
     });
   }
 };
@@ -635,7 +636,7 @@ export const updateCompetitionResult = async (req: AuthenticatedRequest, res: Re
     console.error('Update competition result error:', error);
     res.status(500).json({
       success: false,
-      error: error?.message || 'Не удалось обновить результат соревнования'
+      error: toUserFacingError(error, 'Не удалось обновить результат соревнования')
     });
   }
 };
@@ -672,7 +673,7 @@ export const deleteCompetitionResult = async (req: AuthenticatedRequest, res: Re
     console.error('Delete competition result error:', error);
     res.status(500).json({
       success: false,
-      error: error?.message || 'Не удалось удалить результат соревнования'
+      error: toUserFacingError(error, 'Не удалось удалить результат соревнования')
     });
   }
 };
@@ -734,7 +735,7 @@ export const updateCompetitionAttendance = async (req: AuthenticatedRequest, res
     console.error('Update competition attendance error:', error);
     res.status(500).json({
       success: false,
-      error: error?.message || 'Не удалось обновить посещаемость соревнования'
+      error: toUserFacingError(error, 'Не удалось обновить посещаемость соревнования')
     });
   }
 };
@@ -748,7 +749,7 @@ export const getTrainerConflicts = async (req: AuthenticatedRequest, res: Respon
     if (!startDate || !endDate) {
       res.status(400).json({
         success: false,
-        error: 'Укажите startDate и endDate'
+        error: 'Укажите дату начала и окончания'
       });
       return;
     }
@@ -824,7 +825,7 @@ export const getTrainerConflicts = async (req: AuthenticatedRequest, res: Respon
     console.error('Get trainer conflicts error:', error);
     res.status(500).json({
       success: false,
-      error: error?.message || 'Не удалось получить конфликты тренеров'
+      error: toUserFacingError(error, 'Не удалось получить конфликты тренеров')
     });
   }
 };

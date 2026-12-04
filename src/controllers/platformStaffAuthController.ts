@@ -10,7 +10,7 @@ import { maybeSetAuthCookies } from '../middleware/authCookies';
 export const platformStaffLogin = asyncHandler(async (req: Request, res: Response<ApiResponse>) => {
   const { email, password } = req.body;
   if (!email || !password) {
-    res.status(400).json({ success: false, error: 'Укажите email и пароль' });
+    res.status(400).json({ success: false, error: 'Укажите электронную почту и пароль' });
     return;
   }
   const staff = await prisma.platformStaffUser.findUnique({
@@ -27,7 +27,7 @@ export const platformStaffLogin = asyncHandler(async (req: Request, res: Respons
   }
   const jwtSecret = process.env.JWT_SECRET;
   if (!jwtSecret) {
-    res.status(500).json({ success: false, error: 'JWT_SECRET не настроен' });
+    res.status(500).json({ success: false, error: 'Ошибка настройки сервера авторизации' });
     return;
   }
   const token = jwt.sign(

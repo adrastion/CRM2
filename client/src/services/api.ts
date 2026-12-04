@@ -27,6 +27,7 @@ import {
 } from '../utils/accountSwitcher';
 import { clearStoredRefCode, getStoredRefCode } from '../utils/refCode';
 import { getApiBaseUrl } from '../capacitor/platform';
+import { getUserErrorMessage } from '../utils/userError';
 
 export type NotificationPrefs = {
   actorType: string;
@@ -158,7 +159,18 @@ class ApiService {
         if (axios.isCancel(error) || error?.code === 'ERR_CANCELED' || error?.message === 'canceled') {
           return Promise.reject(error);
         }
-        
+
+        // Нормализуем текст для UI: e.message / userMessage всегда на русском
+        try {
+          const userMessage = getUserErrorMessage(error, 'Не удалось выполнить запрос');
+          (error as any).userMessage = userMessage;
+          if (typeof error.message === 'string') {
+            error.message = userMessage;
+          }
+        } catch {
+          /* ignore */
+        }
+
         if (error.response?.status === 503 && error.response?.data?.code === 'MAINTENANCE') {
           if (!localStorage.getItem('superAdminToken')) {
             sessionStorage.setItem('maintenanceMode', '1');
@@ -235,7 +247,7 @@ class ApiService {
         }
 
         if (error.response?.status === 401) {
-          // Token expired or invalid
+          // Сессия истекла or invalid
           const url = error.config?.url || '';
           
           // Don't redirect on login endpoints - let them handle the error

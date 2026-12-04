@@ -18,30 +18,30 @@ export class EmailVerifyService {
       email = user.email;
       firstName = user.firstName;
       if (user.emailVerified) {
-        return { message: 'Email уже подтверждён', alreadyVerified: true };
+        return { message: 'Электронная почта уже подтверждена', alreadyVerified: true };
       }
     } else if (params.accountType === 'client') {
       const client = await prisma.client.findUnique({ where: { id: params.accountId } });
       if (!client) throw unauthorized('Клиент не найден');
       email = client.email;
       firstName = client.firstName;
-      if (!email) throw badRequest('У аккаунта не указан email', 'email');
+      if (!email) throw badRequest('У аккаунта не указана электронная почта', 'email');
       if (client.emailVerified) {
-        return { message: 'Email уже подтверждён', alreadyVerified: true };
+        return { message: 'Электронная почта уже подтверждена', alreadyVerified: true };
       }
     } else {
       const parent = await prisma.parent.findUnique({ where: { id: params.accountId } });
       if (!parent) throw unauthorized('Родитель не найден');
       email = parent.email;
       firstName = parent.fullName?.split(/\s+/)[0];
-      if (!email) throw badRequest('У аккаунта не указан email', 'email');
+      if (!email) throw badRequest('У аккаунта не указана электронная почта', 'email');
       if (parent.emailVerified) {
-        return { message: 'Email уже подтверждён', alreadyVerified: true };
+        return { message: 'Электронная почта уже подтверждена', alreadyVerified: true };
       }
     }
 
     const normalized = normalizeEmail(email || '');
-    if (!normalized) throw badRequest('У аккаунта не указан email', 'email');
+    if (!normalized) throw badRequest('У аккаунта не указана электронная почта', 'email');
 
     const { code } = await EmailOtpService.createAndIssue({
       email: normalized,
@@ -76,7 +76,7 @@ export class EmailVerifyService {
     }
 
     const normalized = normalizeEmail(email || '');
-    if (!normalized) throw badRequest('У аккаунта не указан email', 'email');
+    if (!normalized) throw badRequest('У аккаунта не указана электронная почта', 'email');
 
     await EmailOtpService.verify({
       email: normalized,
@@ -91,7 +91,7 @@ export class EmailVerifyService {
         where: { id: params.accountId },
         data: { emailVerified: true },
       });
-      return { message: 'Email подтверждён', emailVerified: true };
+      return { message: 'Электронная почта подтверждена', emailVerified: true };
     }
 
     // Для ученика/родителя подтверждение email в карточке = доступ в кабинет
@@ -109,7 +109,7 @@ export class EmailVerifyService {
     }
 
     return {
-      message: 'Email подтверждён. Доступ к кабинету открыт.',
+      message: 'Электронная почта подтверждена. Доступ к кабинету открыт.',
       emailVerified: true,
       isAccountApproved: true,
     };

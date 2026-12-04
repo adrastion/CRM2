@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client';
 import { ApiResponse } from '../types';
 import { HttpError } from '../utils/httpError';
 import { LogFileService } from '../services/logFileService';
+import { PRISMA_FIELD_LABELS } from '../utils/localizeJoi';
 
 /**
  * Global error handler middleware
@@ -71,11 +72,13 @@ export const errorHandler = (
     return;
   }
 
-  // Validation errors
+  // Validation errors — не отдаём сырой английский текст
   if (error.name === 'ValidationError') {
+    const msg = error.message || '';
+    const looksRussian = /[А-Яа-яЁё]/.test(msg);
     res.status(400).json({
       success: false,
-      error: error.message
+      error: looksRussian ? msg : 'Ошибка проверки данных',
     });
     return;
   }
@@ -94,7 +97,7 @@ export const errorHandler = (
     error.message.toLowerCase().includes('аккаунт не существует') ||
     error.message.toLowerCase().includes('неверный пароль') ||
     error.message.toLowerCase().includes('неверный логин или пароль') ||
-    error.message === 'Invalid credentials' ||
+    error.message === 'Неверный логин или пароль' ||
     error.message === 'Account is deactivated' ||
     error.message === 'Tenant account is deactivated' ||
     error.message === 'Аккаунт деактивирован' ||
@@ -112,12 +115,10 @@ export const errorHandler = (
     return;
   }
 
-  // Default error
+  // Default error — пользователю всегда понятный русский текст
   res.status(500).json({
     success: false,
-    error: process.env.NODE_ENV === 'production' 
-      ? 'Внутренняя ошибка сервера' 
-      : error.message
+    error: 'Внутренняя ошибка сервера',
   });
 };
 
@@ -129,14 +130,21 @@ const handlePrismaError = (
   res: Response<ApiResponse>
 ): void => {
   switch (error.code) {
-    case 'P2002':
+    case 'P2002': {
       // Unique constraint violation
-      const field = error.meta?.target as string[];
+      const field = error.meta?.target as string[] | string | undefined;
+      const fields = Array.isArray(field) ? field : field ? [field] : [];
+      const labels = fields
+        .map((f) => PRISMA_FIELD_LABELS[f] || f)
+        .filter(Boolean);
       res.status(409).json({
         success: false,
-        error: `Запись с таким ${field?.join(', ') || 'полем'} уже существует`
+        error: labels.length
+          ? `Запись с таким значением («${labels.join('», «')}») уже существует`
+          : 'Запись с такими данными уже существует',
       });
       break;
+    }
 
     case 'P2025':
       // Record not found

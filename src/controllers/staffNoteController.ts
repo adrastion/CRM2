@@ -167,7 +167,7 @@ export const createStaffNote = asyncHandler(
     const visibility = String(req.body?.visibility || 'PERSONAL').toUpperCase();
 
     if (!title) throw badRequest('Укажите заголовок', 'title');
-    if (!VIS.has(visibility)) throw badRequest('visibility: PERSONAL или SHARED', 'visibility');
+    if (!VIS.has(visibility)) throw badRequest('Видимость: личная или общая', 'visibility');
 
     const tags = parseJsonArray(req.body?.tags);
     const related = parseJsonArray(req.body?.relatedTaskIds);
@@ -228,7 +228,7 @@ export const updateStaffNote = asyncHandler(
     if (req.body?.body != null) data.body = String(req.body.body);
     if (req.body?.visibility != null) {
       const visibility = String(req.body.visibility).toUpperCase();
-      if (!VIS.has(visibility)) throw badRequest('visibility: PERSONAL или SHARED', 'visibility');
+      if (!VIS.has(visibility)) throw badRequest('Видимость: личная или общая', 'visibility');
       if (existing.authorUserId !== userId) throw forbidden('Менять видимость может только автор');
       data.visibility = visibility;
     }

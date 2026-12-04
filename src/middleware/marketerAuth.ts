@@ -29,7 +29,7 @@ export const authenticateMarketer = asyncHandler(async (
     if (!process.env.JWT_SECRET) {
       res.status(500).json({
         success: false,
-        error: 'JWT секрет не настроен',
+        error: 'Ошибка настройки сервера авторизации',
       });
       return;
     }

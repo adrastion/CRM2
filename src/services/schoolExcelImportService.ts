@@ -508,7 +508,7 @@ export async function importSchoolFromExcelBuffer(params: {
     const roleRaw = cell(row, 'Роль');
     const role = mapLookup(STAFF_ROLE_MAP, roleRaw);
     if (!email && !firstName && !lastName) continue;
-    if (!email) errors.push({ sheet: 'Сотрудники', row: excelRow, message: 'Укажите Email' });
+    if (!email) errors.push({ sheet: 'Сотрудники', row: excelRow, message: 'Укажите электронную почту' });
     if (!firstName || !lastName) {
       errors.push({ sheet: 'Сотрудники', row: excelRow, message: 'Укажите Имя и Фамилию' });
     }
@@ -521,7 +521,7 @@ export async function importSchoolFromExcelBuffer(params: {
     }
     if (email && role) {
       if (staffEmails.has(email)) {
-        errors.push({ sheet: 'Сотрудники', row: excelRow, message: `Дубликат email ${email}` });
+        errors.push({ sheet: 'Сотрудники', row: excelRow, message: `Дубликат адреса электронной почты ${email}` });
       } else staffEmails.set(email, { role, row: excelRow });
     }
   }
@@ -536,7 +536,7 @@ export async function importSchoolFromExcelBuffer(params: {
       errors.push({
         sheet: 'Тренеры',
         row: excelRow,
-        message: `Сотрудник ${email} не найден на листе Сотрудники`,
+        message: `Сотрудник ${email} не найден на листе «Сотрудники»`,
       });
     } else if (staff.role !== 'TRAINER') {
       errors.push({
@@ -580,7 +580,7 @@ export async function importSchoolFromExcelBuffer(params: {
       errors.push({ sheet: 'Группы', row: excelRow, message: `Филиал «${branch}» не найден` });
     }
     if (!trainerEmail) {
-      errors.push({ sheet: 'Группы', row: excelRow, message: 'Укажите Email тренера' });
+      errors.push({ sheet: 'Группы', row: excelRow, message: 'Укажите электронную почту тренера' });
     } else {
       const staff = staffEmails.get(trainerEmail);
       if (!staff || staff.role !== 'TRAINER') {

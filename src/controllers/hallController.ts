@@ -110,7 +110,7 @@ export const createHall = async (req: AuthenticatedRequest, res: Response) => {
     if (!branchId) {
       res.status(400).json({
         success: false,
-        error: 'Требуется ID филиала'
+        error: 'Требуется филиал'
       });
       return;
     }
@@ -154,7 +154,7 @@ export const createHall = async (req: AuthenticatedRequest, res: Response) => {
     if (!tenantId) {
       res.status(400).json({
         success: false,
-        error: 'Требуется ID организации'
+        error: 'Требуется организация'
       });
       return;
     }

@@ -129,12 +129,12 @@ export const staffUploadContract = asyncHandler(
 
     const file = req.file;
     if (!file) {
-      res.status(400).json({ success: false, error: 'PDF не загружен' });
+      res.status(400).json({ success: false, error: 'Файл PDF не загружен' });
       return;
     }
     if (file.mimetype !== PDF_MIME && !file.originalname.toLowerCase().endsWith('.pdf')) {
       safeUnlink(path.join('client-contracts', tenantId, file.filename).replace(/\\/g, '/'));
-      res.status(400).json({ success: false, error: 'Допустимы только PDF-файлы' });
+      res.status(400).json({ success: false, error: 'Допустимы только файлы PDF' });
       return;
     }
 
@@ -230,12 +230,12 @@ export const staffUploadAddendum = asyncHandler(
 
     const file = req.file;
     if (!file) {
-      res.status(400).json({ success: false, error: 'PDF не загружен' });
+      res.status(400).json({ success: false, error: 'Файл PDF не загружен' });
       return;
     }
     if (file.mimetype !== PDF_MIME && !file.originalname.toLowerCase().endsWith('.pdf')) {
       safeUnlink(path.join('client-contracts', tenantId, file.filename).replace(/\\/g, '/'));
-      res.status(400).json({ success: false, error: 'Допустимы только PDF-файлы' });
+      res.status(400).json({ success: false, error: 'Допустимы только файлы PDF' });
       return;
     }
 
@@ -423,7 +423,7 @@ export const staffDownloadCertificate = asyncHandler(
     const kind: CertificateKind | null =
       kindRaw === 'birth' || kindRaw === 'medical' ? kindRaw : null;
     if (!kind) {
-      res.status(400).json({ success: false, error: 'Укажите kind: birth или medical' });
+      res.status(400).json({ success: false, error: 'Укажите тип документа: свидетельство о рождении или медицинская справка' });
       return;
     }
     const client = await prisma.client.findFirst({
@@ -458,7 +458,7 @@ export const clientDownloadCertificate = asyncHandler(
     const kind: CertificateKind | null =
       kindRaw === 'birth' || kindRaw === 'medical' ? kindRaw : null;
     if (!kind) {
-      res.status(400).json({ success: false, error: 'Укажите kind: birth или medical' });
+      res.status(400).json({ success: false, error: 'Укажите тип документа: свидетельство о рождении или медицинская справка' });
       return;
     }
     const access = await assertClientAccess(req, clientId);
@@ -601,7 +601,7 @@ export const clientUploadCertificate = asyncHandler(
     const kind: CertificateKind | null =
       kindRaw === 'birth' || kindRaw === 'medical' ? kindRaw : null;
     if (!kind) {
-      res.status(400).json({ success: false, error: 'Укажите kind: birth или medical' });
+      res.status(400).json({ success: false, error: 'Укажите тип документа: свидетельство о рождении или медицинская справка' });
       return;
     }
 

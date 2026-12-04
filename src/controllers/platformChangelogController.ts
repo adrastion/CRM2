@@ -245,7 +245,7 @@ export const updatePlatformChangelog = asyncHandler(async (req: Request, res: Re
     if (req.body.tag !== '' && req.body.tag != null && !tag) {
       res.status(400).json({
         success: false,
-        error: 'Метка: new, important, security или update',
+        error: 'Метка: новое, важное, безопасность или обновление',
       });
       return;
     }

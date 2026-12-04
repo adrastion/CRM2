@@ -158,7 +158,7 @@ export const publishSchoolOffer = asyncHandler(
     const body = String(req.body?.body || '').trim();
     const url = req.body?.url ? String(req.body.url).trim() : null;
     if (!title || !body) {
-      res.status(400).json({ success: false, error: 'Укажите title и body' });
+      res.status(400).json({ success: false, error: 'Укажите заголовок и текст' });
       return;
     }
 

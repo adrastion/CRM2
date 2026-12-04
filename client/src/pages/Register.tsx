@@ -144,7 +144,7 @@ const Register: React.FC = () => {
       let translatedError = errorMessage;
       if (
         errorMessage.includes('Email is already registered') ||
-        errorMessage.includes('Email уже зарегистрирован') ||
+        errorMessage.includes('Электронная почта уже зарегистрирована') ||
         errorMessage.includes('already exists') ||
         errorMessage.includes('уже существует')
       ) {

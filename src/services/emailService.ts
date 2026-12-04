@@ -31,7 +31,7 @@ class EmailService {
       });
     } catch (error) {
       console.error('Email sending failed:', error);
-      throw new Error('Не удалось отправить email');
+      throw new Error('Не удалось отправить письмо');
     }
   }
 

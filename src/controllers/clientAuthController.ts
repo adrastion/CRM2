@@ -150,7 +150,7 @@ export const findClientsForRegistration = async (req: Request, res: Response<Api
     if (!phone && !email) {
       return res.status(400).json({
         success: false,
-        error: 'Укажите телефон или email'
+        error: 'Укажите телефон или электронную почту'
       });
     }
 
@@ -235,7 +235,7 @@ export const registerClient = async (req: Request, res: Response<ApiResponse>) =
     if (!clientId || !tenantId || !password) {
       return res.status(400).json({
         success: false,
-        error: 'Требуются ID клиента, ID организации и пароль'
+        error: 'Укажите клиента, организацию и пароль'
       });
     }
 
@@ -309,7 +309,7 @@ export const loginClient = async (req: Request, res: Response<ApiResponse>) => {
     if ((!phone && !email) || !password || !tenantId) {
       return res.status(400).json({
         success: false,
-        error: 'Укажите телефон или email, пароль и ID организации'
+        error: 'Укажите телефон или электронную почту, пароль и организацию'
       });
     }
 
@@ -421,7 +421,7 @@ export const loginClient = async (req: Request, res: Response<ApiResponse>) => {
       if (!process.env.JWT_SECRET) {
         return res.status(500).json({
           success: false,
-          error: 'JWT_SECRET не настроен'
+          error: 'Ошибка настройки сервера авторизации'
         });
       }
 
@@ -509,7 +509,7 @@ export const loginClient = async (req: Request, res: Response<ApiResponse>) => {
       if (!process.env.JWT_SECRET) {
         return res.status(500).json({
           success: false,
-          error: 'JWT_SECRET не настроен'
+          error: 'Ошибка настройки сервера авторизации'
         });
       }
 
@@ -951,7 +951,7 @@ export const findParentsForRegistration = asyncHandler(async (req: Request, res:
     if (!phone && !email) {
       return res.status(400).json({
         success: false,
-        error: 'Укажите телефон или email'
+        error: 'Укажите телефон или электронную почту'
       });
     }
 
@@ -1048,7 +1048,7 @@ export const registerParent = asyncHandler(async (req: Request, res: Response<Ap
     if (!parentId || !tenantId || !password) {
       return res.status(400).json({
         success: false,
-        error: 'Требуются ID родителя, ID организации и пароль'
+        error: 'Укажите родителя, организацию и пароль'
       });
     }
 
@@ -1381,7 +1381,7 @@ export const updateAthleteCard = asyncHandler(async (req: Request, res: Response
       if (rawEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail)) {
         return res.status(400).json({
           success: false,
-          error: `У представителя ${i + 1} некорректный email`,
+          error: `У представителя ${i + 1} некорректный адрес электронной почты`,
         });
       }
     }
@@ -1868,7 +1868,7 @@ export const getPortalPaymentMethodQr = asyncHandler(async (req: Request, res: R
     where: { id, tenantId, isActive: true },
   });
   if (!row?.qrStoragePath) {
-    res.status(404).json({ success: false, error: 'QR не найден' });
+    res.status(404).json({ success: false, error: 'QR-код не найден' });
     return;
   }
   const { absoluteUploadPath } = await import('../utils/fileStorage');

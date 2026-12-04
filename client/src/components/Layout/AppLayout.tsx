@@ -33,6 +33,7 @@ import {
 import OfflineBanner from '../../offline/OfflineBanner';
 import { isNativeApp } from '../../capacitor/platform';
 import PullToRefresh from '../../capacitor/PullToRefresh';
+import AppErrorBoundary from '../AppErrorBoundary';
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -675,7 +676,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({ children, pageTitle }) => {
         >
           <PullToRefresh disabled={chatImmersive}>
             <OfflineBanner />
-            {children}
+            <AppErrorBoundary>{children}</AppErrorBoundary>
           </PullToRefresh>
         </DashboardShell>
       </CreateFlowsProvider>

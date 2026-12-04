@@ -168,7 +168,7 @@ export const updateLoginSecurity = asyncHandler(async (req: AuthenticatedRequest
     return;
   }
   if (typeof req.body?.email2faEnabled !== 'boolean') {
-    res.status(400).json({ success: false, error: 'Укажите email2faEnabled' });
+    res.status(400).json({ success: false, error: 'Укажите, включена ли двухфакторная аутентификация по почте' });
     return;
   }
   const data = await setEmail2faEnabled(actor.accountType, actor.accountId, req.body.email2faEnabled);

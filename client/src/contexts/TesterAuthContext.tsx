@@ -103,7 +103,7 @@ export const TesterAuthProvider: React.FC<{ children: ReactNode }> = ({ children
 export const useTesterAuth = (): TesterAuthContextType => {
   const context = useContext(TesterAuthContext);
   if (context === undefined) {
-    throw new Error('useTesterAuth must be used within a TesterAuthProvider');
+    throw new Error('Ошибка конфигурации приложения');
   }
   return context;
 };

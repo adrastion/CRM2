@@ -4,6 +4,7 @@ import { AuthenticatedRequest } from '../types';
 import { format } from 'date-fns';
 import { ru } from 'date-fns/locale';
 import { notifyTrainingScheduleChange } from '../services/notificationDomainHooks';
+import { toUserFacingError } from '../utils/userFacingError';
 
 export const getTrainings = async (req: AuthenticatedRequest, res: Response) => {
   try {
@@ -178,7 +179,7 @@ export const createTraining = async (req: AuthenticatedRequest, res: Response) =
     if (!tenantId) {
       res.status(400).json({
         success: false,
-        error: 'Требуется ID организации'
+        error: 'Требуется организация'
       });
       return;
     }
@@ -213,14 +214,14 @@ export const createTraining = async (req: AuthenticatedRequest, res: Response) =
     if (!validData.trainerId) {
       res.status(400).json({
         success: false,
-        error: 'Требуется ID тренера'
+        error: 'Требуется тренер'
       });
       return;
     }
     if (!validData.branchId) {
       res.status(400).json({
         success: false,
-        error: 'Требуется ID филиала'
+        error: 'Требуется филиал'
       });
       return;
     }
@@ -466,7 +467,7 @@ export const createTraining = async (req: AuthenticatedRequest, res: Response) =
     console.error('Create training error:', error);
     res.status(500).json({
       success: false,
-      error: error?.message || 'Не удалось создать тренировку',
+      error: toUserFacingError(error, 'Не удалось создать тренировку'),
       details: error?.meta || error
     });
   }
@@ -480,7 +481,7 @@ export const createTrainingsBatch = async (req: AuthenticatedRequest, res: Respo
     if (!tenantId) {
       res.status(400).json({
         success: false,
-        error: 'Требуется ID организации'
+        error: 'Требуется организация'
       });
       return;
     }
@@ -548,44 +549,33 @@ export const createTrainingsBatch = async (req: AuthenticatedRequest, res: Respo
         const startTime = new Date(validData.startTime);
         const endTime = new Date(validData.endTime);
 
-        // Проверка на существование дубликата тренировки
-        // Для индивидуальных тренировок (без groupId) проверяем только по времени и тренеру
-        const whereClause: any = {
+        // Дедуп по слоту (дата + HH:mm в TZ школы), а не только по точному Instant
+        const { findExistingSlot } = await import('../services/repairRecurringTrainingsService');
+        const slotHit = await findExistingSlot({
           tenantId,
+          groupId: validData.groupId || null,
           title: validData.title,
           trainerId: validData.trainerId,
           branchId: validData.branchId,
-          startTime: startTime,
-          endTime: endTime,
-          isCancelled: false
-        };
-        
-        // Добавляем groupId в условие только если он указан
-        // Для индивидуальных тренировок (без groupId) не включаем groupId в условие,
-        // так как для них groupId всегда null, и мы проверяем по другим полям
-        if (validData.groupId) {
-          whereClause.groupId = validData.groupId;
-        }
-        // Для индивидуальных тренировок не добавляем groupId в условие,
-        // чтобы избежать проблем с проверкой на null в Prisma
-        
-        const existingTraining = await prisma.training.findFirst({
-          where: whereClause,
-          include: {
-            branch: true,
-            group: true,
-            trainer: {
-              include: {
-                user: true
+          startTime,
+        });
+        if (slotHit) {
+          const existingTraining = await prisma.training.findUnique({
+            where: { id: slotHit.id },
+            include: {
+              branch: true,
+              group: true,
+              trainer: {
+                include: {
+                  user: true
+                }
               }
             }
+          });
+          if (existingTraining) {
+            createdTrainings.push(existingTraining);
+            continue;
           }
-        });
-
-        // Если дубликат существует, добавляем существующую тренировку
-        if (existingTraining) {
-          createdTrainings.push(existingTraining);
-          continue;
         }
 
         const trainingDataBatch: any = {
@@ -624,7 +614,7 @@ export const createTrainingsBatch = async (req: AuthenticatedRequest, res: Respo
       } catch (error: any) {
         failedTrainings.push({
           training: trainingData,
-          error: error?.message || 'Не удалось создать тренировку'
+          error: toUserFacingError(error, 'Не удалось создать тренировку')
         });
       }
     }
@@ -643,7 +633,7 @@ export const createTrainingsBatch = async (req: AuthenticatedRequest, res: Respo
     console.error('Create trainings batch error:', error);
     res.status(500).json({
       success: false,
-      error: error?.message || 'Не удалось создать пакет тренировок',
+      error: toUserFacingError(error, 'Не удалось создать пакет тренировок'),
       details: error
     });
   }
@@ -699,25 +689,15 @@ export const updateTraining = async (req: AuthenticatedRequest, res: Response) =
         }
       }
 
-      // Find all trainings in the same series (same title, group, trainer, branch, and created around the same time)
-      const seriesStartTime = new Date(training.createdAt);
-      seriesStartTime.setHours(seriesStartTime.getHours() - 1);
-      const seriesEndTime = new Date(training.createdAt);
-      seriesEndTime.setHours(seriesEndTime.getHours() + 1);
-
+      // Серия: будущие регулярные занятия той же группы/названия (без хрупкого окна createdAt ±1ч)
       const seriesTrainings = await prisma.training.findMany({
         where: {
           tenantId: req.tenant?.id,
           title: training.title,
           groupId: training.groupId,
-          trainerId: training.trainerId,
-          branchId: training.branchId,
           isRecurring: true,
-          createdAt: {
-            gte: seriesStartTime,
-            lte: seriesEndTime
-          },
-          isCancelled: false
+          isCancelled: false,
+          startTime: { gte: new Date() },
         }
       });
 
@@ -998,7 +978,7 @@ export const updateTraining = async (req: AuthenticatedRequest, res: Response) =
         if (!finalTrainerCheck) {
           res.status(400).json({
             success: false,
-            error: `Тренер с ID ${updateData.trainerId} не найден`
+            error: `Указанный тренер не найден`
           });
           return;
         }
@@ -1011,7 +991,7 @@ export const updateTraining = async (req: AuthenticatedRequest, res: Response) =
         if (!finalSubstituteCheck) {
           res.status(400).json({
             success: false,
-            error: `Тренер-замена с ID ${updateData.substituteTrainerId} не найден`
+            error: `Указанный тренер на замену не найден`
           });
           return;
         }
@@ -1024,7 +1004,7 @@ export const updateTraining = async (req: AuthenticatedRequest, res: Response) =
         if (!finalOriginalCheck) {
           res.status(400).json({
             success: false,
-            error: `Оригинальный тренер с ID ${updateData.originalTrainerId} не найден`
+            error: `Указанный основной тренер не найден`
           });
           return;
         }
@@ -1165,7 +1145,7 @@ export const deleteTrainingsBatch = async (req: AuthenticatedRequest, res: Respo
     if (!tenantId) {
       res.status(400).json({
         success: false,
-        error: 'Требуется ID организации'
+        error: 'Требуется организация'
       });
       return;
     }
@@ -1175,7 +1155,7 @@ export const deleteTrainingsBatch = async (req: AuthenticatedRequest, res: Respo
     if (!Array.isArray(trainingIds) || trainingIds.length === 0) {
       res.status(400).json({
         success: false,
-        error: 'Требуется непустой массив ID тренировок'
+        error: 'Укажите хотя бы одну тренировку'
       });
       return;
     }
@@ -1209,7 +1189,7 @@ export const deleteTrainingsBatch = async (req: AuthenticatedRequest, res: Respo
     console.error('Delete trainings batch error:', error);
     res.status(500).json({
       success: false,
-      error: error?.message || 'Не удалось удалить пакет тренировок',
+      error: toUserFacingError(error, 'Не удалось удалить пакет тренировок'),
       details: error
     });
   }
@@ -1269,7 +1249,7 @@ export const repairRecurringTrainings = async (req: AuthenticatedRequest, res: R
   try {
     const tenantId = req.tenant?.id || req.tenantId;
     if (!tenantId) {
-      res.status(400).json({ success: false, error: 'Требуется ID организации' });
+      res.status(400).json({ success: false, error: 'Требуется организация' });
       return;
     }
     if (req.user?.role !== 'OWNER' && req.user?.role !== 'ADMIN') {
@@ -1294,7 +1274,7 @@ export const repairRecurringTrainings = async (req: AuthenticatedRequest, res: R
     console.error('Repair recurring trainings error:', error);
     res.status(500).json({
       success: false,
-      error: error?.message || 'Не удалось восстановить регулярные тренировки',
+      error: toUserFacingError(error, 'Не удалось восстановить регулярные тренировки'),
     });
   }
 };
@@ -1306,7 +1286,7 @@ export const removeDuplicateTrainings = async (req: AuthenticatedRequest, res: R
     if (!tenantId) {
       res.status(400).json({
         success: false,
-        error: 'Требуется ID организации'
+        error: 'Требуется организация'
       });
       return;
     }

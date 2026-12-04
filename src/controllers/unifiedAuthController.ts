@@ -20,15 +20,15 @@ const ACCOUNT_TYPES: AccountType[] = [
 
 const identifySchema = Joi.object({
   identifier: Joi.string().trim().min(3).max(255).required().messages({
-    'string.empty': 'Введите номер телефона или email',
-    'any.required': 'Введите номер телефона или email',
+    'string.empty': 'Введите номер телефона или электронную почту',
+    'any.required': 'Введите номер телефона или электронную почту',
   }),
 });
 
 const loginSchema = Joi.object({
   identifier: Joi.string().trim().min(3).max(255).required().messages({
-    'string.empty': 'Введите номер телефона или email',
-    'any.required': 'Введите номер телефона или email',
+    'string.empty': 'Введите номер телефона или электронную почту',
+    'any.required': 'Введите номер телефона или электронную почту',
   }),
   password: Joi.string().min(1).required().messages({
     'string.empty': 'Введите пароль',

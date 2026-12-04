@@ -157,7 +157,7 @@ export const createStaffTask = asyncHandler(
     if (req.body?.status != null) {
       const raw = String(req.body.status).toUpperCase();
       if (!['OPEN', 'DONE', 'CANCELLED', 'DRAFT'].includes(raw)) {
-        throw badRequest('status: OPEN, DONE, CANCELLED или DRAFT', 'status');
+        throw badRequest('Статус: открыта, выполнена, отменена или черновик', 'status');
       }
       status = raw;
     }
@@ -220,7 +220,7 @@ export const createStaffTask = asyncHandler(
     if (req.body?.priority != null) {
       const raw = String(req.body.priority).toUpperCase();
       if (!['LOW', 'MEDIUM', 'HIGH'].includes(raw)) {
-        throw badRequest('priority: LOW, MEDIUM или HIGH', 'priority');
+        throw badRequest('Приоритет: низкий, средний или высокий', 'priority');
       }
       priority = raw;
     }
@@ -228,7 +228,7 @@ export const createStaffTask = asyncHandler(
     let subtasks: unknown = undefined;
     if (req.body?.subtasks !== undefined) {
       if (!Array.isArray(req.body.subtasks)) {
-        throw badRequest('subtasks должен быть массивом', 'subtasks');
+        throw badRequest('Подзадачи должны быть списком', 'subtasks');
       }
       subtasks = (req.body.subtasks as unknown[]).map((row: any, index: number) => ({
         id: String(row?.id || `st-${index}`),
@@ -331,7 +331,7 @@ export const updateStaffTask = asyncHandler(
     if (req.body?.priority != null) {
       const priority = String(req.body.priority).toUpperCase();
       if (!['LOW', 'MEDIUM', 'HIGH'].includes(priority)) {
-        throw badRequest('priority: LOW, MEDIUM или HIGH', 'priority');
+        throw badRequest('Приоритет: низкий, средний или высокий', 'priority');
       }
       data.priority = priority;
     }
@@ -342,7 +342,7 @@ export const updateStaffTask = asyncHandler(
       if (req.body.subtasks === null) {
         data.subtasks = null;
       } else if (!Array.isArray(req.body.subtasks)) {
-        throw badRequest('subtasks должен быть массивом', 'subtasks');
+        throw badRequest('Подзадачи должны быть списком', 'subtasks');
       } else {
         data.subtasks = (req.body.subtasks as unknown[]).map((row: any, index: number) => ({
           id: String(row?.id || `st-${index}`),
@@ -395,7 +395,7 @@ export const updateStaffTask = asyncHandler(
     if (req.body?.status != null) {
       const status = String(req.body.status).toUpperCase();
       if (!['OPEN', 'DONE', 'CANCELLED', 'DRAFT'].includes(status)) {
-        throw badRequest('status: OPEN, DONE, CANCELLED или DRAFT', 'status');
+        throw badRequest('Статус: открыта, выполнена, отменена или черновик', 'status');
       }
       data.status = status;
     }
@@ -458,7 +458,7 @@ export const updateStaffTaskStatus = asyncHandler(
     const { id } = req.params;
     const status = String(req.body?.status || '').toUpperCase();
     if (!['OPEN', 'DONE', 'CANCELLED'].includes(status)) {
-        throw badRequest('status: OPEN, DONE, CANCELLED или DRAFT', 'status');
+        throw badRequest('Статус: открыта, выполнена, отменена или черновик', 'status');
     }
 
     const existing = await prisma.staffTask.findFirst({

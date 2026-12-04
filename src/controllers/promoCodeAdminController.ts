@@ -94,7 +94,7 @@ export const createPromoCodeAdmin = asyncHandler(async (req: AuthenticatedReques
   if (existing) {
     res.status(400).json({
       success: false,
-      error: 'Администратор с таким email уже существует',
+      error: 'Администратор с таким адресом электронной почты уже существует',
     });
     return;
   }
@@ -102,7 +102,7 @@ export const createPromoCodeAdmin = asyncHandler(async (req: AuthenticatedReques
   if (!tenantId) {
     res.status(400).json({
       success: false,
-      error: 'Требуется ID организации',
+      error: 'Требуется организация',
     });
     return;
   }
@@ -182,7 +182,7 @@ export const updatePromoCodeAdmin = asyncHandler(async (req: AuthenticatedReques
     if (emailConflict) {
       res.status(400).json({
         success: false,
-        error: 'Администратор с таким email уже существует',
+        error: 'Администратор с таким адресом электронной почты уже существует',
       });
       return;
     }

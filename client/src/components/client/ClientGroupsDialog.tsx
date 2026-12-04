@@ -14,14 +14,27 @@ import {
   InputLabel,
   MenuItem,
   Select,
-  TextField,
   Typography,
 } from '@mui/material';
 import { format } from 'date-fns';
 import { ru } from 'date-fns/locale';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import { apiService } from '../../services/api';
 import { Client, Group } from '../../types';
 import { isClientLead } from '../../utils/clientAccountStatus';
+
+function ymdFromDate(d: Date | null): string {
+  if (!d || Number.isNaN(d.getTime())) return '';
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function dateFromYmd(s: string): Date | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || '').trim());
+  if (!m) return null;
+  return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0, 0);
+}
 
 type Props = {
   open: boolean;
@@ -317,14 +330,17 @@ const ClientGroupsDialog: React.FC<Props> = ({
             Группа «{pendingGroup?.name}» на групповом абонементе. Укажите, с какой даты начинать
             ежемесячные начисления для этого ученика.
           </Typography>
-          <TextField
-            fullWidth
-            type="date"
-            label="Действует с"
-            value={effectiveFrom}
-            onChange={(e) => setEffectiveFrom(e.target.value)}
-            InputLabelProps={{ shrink: true }}
-          />
+          <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={ru}>
+            <DatePicker
+              label="Действует с"
+              value={dateFromYmd(effectiveFrom)}
+              onChange={(d) => {
+                const next = ymdFromDate(d);
+                if (next) setEffectiveFrom(next);
+              }}
+              slotProps={{ textField: { fullWidth: true } }}
+            />
+          </LocalizationProvider>
         </DialogContent>
         <DialogActions>
           <Button

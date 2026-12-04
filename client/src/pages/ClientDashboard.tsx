@@ -229,7 +229,7 @@ const ClientDashboard: React.FC = () => {
       const result = await apiService.sendEmailVerification();
       if (result.alreadyVerified) {
         setEmailVerifiedLocal(true);
-        setVerifyNotice('Email уже подтверждён');
+        setVerifyNotice('Электронная почта уже подтверждена');
       } else {
         setVerifyNotice(result.message || 'Код отправлен на почту');
       }
@@ -251,7 +251,7 @@ const ClientDashboard: React.FC = () => {
       const result = await apiService.verifyEmailCode(verifyCode.trim());
       setEmailVerifiedLocal(true);
       setVerifyCode('');
-      setVerifyNotice(result.message || 'Email подтверждён');
+      setVerifyNotice(result.message || 'Электронная почта подтверждена');
       if (result.isAccountApproved) {
         localStorage.setItem(CLIENT_APPROVED_KEY, 'true');
       }

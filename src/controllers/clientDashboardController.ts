@@ -6,6 +6,8 @@ import { ClientRequest } from '../middleware/clientAuth';
 import { unauthorized } from '../utils/httpError';
 import { getActiveMembershipSummary } from '../services/clientMembershipService';
 import { applyPersonalDiscount } from '../utils/personalDiscount';
+import { FinanceService } from '../services/financeService';
+import { toUserFacingError } from '../utils/userFacingError';
 
 /** Начало недели (понедельник) для переданной даты. */
 function startOfWeek(date: Date): Date {
@@ -532,6 +534,16 @@ export const getClientDashboard = asyncHandler(
         }
       : null;
 
+    // Тот же баланс, что в кабинете школы (список клиентов / Финансы),
+    // а не сырое поле Client.balance.
+    const financeBalances = await FinanceService.clientMembershipBalances(tenantId, [
+      client.id,
+    ]);
+    const walletBalance = Number(client.balance ?? 0);
+    const balanceAmount = financeBalances.has(client.id)
+      ? financeBalances.get(client.id)!
+      : walletBalance;
+
     res.json({
       success: true,
       data: {
@@ -559,7 +571,7 @@ export const getClientDashboard = asyncHandler(
         onGroupBilling,
         canChangeMembership: !onGroupBilling,
         balance: {
-          amount: Number(client.balance),
+          amount: balanceAmount,
           nextCharge,
         },
         attendance: {
@@ -624,7 +636,7 @@ export const getClientTrainerCard = asyncHandler(
       throw unauthorized('Требуется авторизация');
     }
     if (!trainerId) {
-      res.status(400).json({ success: false, error: 'Требуется ID тренера' });
+      res.status(400).json({ success: false, error: 'Требуется тренер' });
       return;
     }
 
@@ -810,7 +822,7 @@ export const changePortalMembership = asyncHandler(
 
     const membershipId = String(req.body.membershipId || '');
     if (!membershipId) {
-      res.status(400).json({ success: false, error: 'Укажите membershipId' });
+      res.status(400).json({ success: false, error: 'Укажите абонемент' });
       return;
     }
 
@@ -871,7 +883,7 @@ export const changePortalMembership = asyncHandler(
       const status = err?.statusCode || 500;
       res.status(status).json({
         success: false,
-        error: err?.message || 'Не удалось сменить абонемент',
+        error: toUserFacingError(err, 'Не удалось сменить абонемент'),
       });
     }
   }

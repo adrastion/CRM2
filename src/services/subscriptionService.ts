@@ -551,7 +551,11 @@ export class SubscriptionService {
         discountAmount = this.calculateDiscount(validatedPromoCode, amount);
         amount = Math.max(0, amount - discountAmount); // Итоговая сумма не может быть отрицательной
       } catch (error: any) {
-        throw new Error(`Ошибка применения промокода: ${error.message}`);
+        const detail =
+          typeof error?.message === 'string' && /[А-Яа-яЁё]/.test(error.message)
+            ? error.message
+            : 'промокод недействителен';
+        throw new Error(`Ошибка применения промокода: ${detail}`);
       }
     }
 
@@ -705,7 +709,7 @@ export class SubscriptionService {
 
     if (!response.ok) {
       const error = await response.text();
-      throw new Error(`YooKassa API error: ${error}`);
+      throw new Error(`Ошибка платёжного сервиса ЮKassa: ${error}`);
     }
 
     const payment: any = await response.json();
@@ -758,7 +762,7 @@ export class SubscriptionService {
 
     if (!paymentId) {
       console.error('Payment ID is missing in webhook:', event);
-      throw new Error('Отсутствует ID платежа');
+      throw new Error('Не указан платёж');
     }
 
     console.log('Processing YooKassa webhook:', {
@@ -785,7 +789,7 @@ export class SubscriptionService {
 
     if (!response.ok) {
       const error = await response.text();
-      throw new Error(`YooKassa API error: ${error}`);
+      throw new Error(`Ошибка платёжного сервиса ЮKassa: ${error}`);
     }
 
     const payment: any = await response.json();
@@ -945,7 +949,7 @@ export class SubscriptionService {
           paymentMetadata: payment.metadata,
           subscription: subscriptionPayment.subscription
         });
-        throw new Error('Не указаны planType или tenantId для активации подписки');
+        throw new Error('Не указаны тип тарифа или организация для активации подписки');
       }
     }
 

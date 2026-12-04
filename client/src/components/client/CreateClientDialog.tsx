@@ -33,12 +33,26 @@ import {
 import { Add, Assignment, Delete, PhotoCamera } from '@mui/icons-material';
 import { format } from 'date-fns';
 import { ru } from 'date-fns/locale';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import { apiService } from '../../services/api';
 import { Client } from '../../types';
 import { useAuth } from '../../contexts/AuthContext';
 import { isPromoter as roleIsPromoter } from '../../utils/roles';
 import PlanLimitAlert from '../common/PlanLimitAlert';
 import { colors, radii } from '../../theme/tokens';
+
+function ymdFromDate(d: Date | null): string {
+  if (!d || Number.isNaN(d.getTime())) return '';
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function dateFromYmd(s: string): Date | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || '').trim());
+  if (!m) return null;
+  return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0, 0);
+}
 
 const EMPTY_CLIENT_FORM: ClientFormData = {
   firstName: '',
@@ -693,15 +707,22 @@ const CreateClientDialog: React.FC<CreateClientDialogProps> = ({ open, onClose, 
         );
       }) && (
         <Grid item xs={12} sm={6}>
-          <TextField
-            fullWidth
-            type="date"
-            label="Начало начислений (групповой абонемент)"
-            value={createBillingEffectiveFrom}
-            onChange={(e) => setCreateBillingEffectiveFrom(e.target.value)}
-            InputLabelProps={{ shrink: true }}
-            helperText="С какой даты начислять ежемесячную оплату"
-          />
+          <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={ru}>
+            <DatePicker
+              label="Начало начислений (групповой абонемент)"
+              value={dateFromYmd(createBillingEffectiveFrom)}
+              onChange={(d) => {
+                const next = ymdFromDate(d);
+                if (next) setCreateBillingEffectiveFrom(next);
+              }}
+              slotProps={{
+                textField: {
+                  fullWidth: true,
+                  helperText: 'С какой даты начислять ежемесячную оплату',
+                },
+              }}
+            />
+          </LocalizationProvider>
         </Grid>
       )}
       {formData.groupIds.some((gid) => {

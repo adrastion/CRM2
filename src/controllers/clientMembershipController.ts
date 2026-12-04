@@ -3,6 +3,7 @@ import { Request, Response } from 'express';
 import { AuthenticatedRequest } from '../types';
 import { issueClientMembership, toMembershipSummary, setClientMembershipRemaining } from '../services/clientMembershipService';
 import { FinanceService } from '../services/financeService';
+import { toUserFacingError } from '../utils/userFacingError';
 
 /**
  * Get client memberships
@@ -55,7 +56,7 @@ export const createClientMembership = async (req: AuthenticatedRequest, res: Res
     if (!tenantId) {
       res.status(400).json({
         success: false,
-        error: 'Требуется ID организации'
+        error: 'Требуется организация'
       });
       return;
     }
@@ -63,7 +64,7 @@ export const createClientMembership = async (req: AuthenticatedRequest, res: Res
     if (!clientId || !membershipId) {
       res.status(400).json({
         success: false,
-        error: 'Требуются clientId и membershipId',
+        error: 'Укажите клиента и абонемент',
       });
       return;
     }
@@ -136,12 +137,12 @@ export const createClientMembership = async (req: AuthenticatedRequest, res: Res
       return;
     }
     if (error?.statusCode === 400) {
-      res.status(400).json({ success: false, error: error.message || 'Некорректный запрос' });
+      res.status(400).json({ success: false, error: toUserFacingError(error, 'Некорректный запрос') });
       return;
     }
     res.status(500).json({
       success: false,
-      error: error.message || 'Не удалось создать абонемент клиента'
+      error: toUserFacingError(error, 'Не удалось создать абонемент клиента')
     });
   }
 };
@@ -158,7 +159,7 @@ export const updateClientMembership = async (req: AuthenticatedRequest, res: Res
     const tenantId = req.tenant?.id;
 
     if (!tenantId) {
-      res.status(400).json({ success: false, error: 'Требуется ID организации' });
+      res.status(400).json({ success: false, error: 'Требуется организация' });
       return;
     }
 
@@ -179,7 +180,7 @@ export const updateClientMembership = async (req: AuthenticatedRequest, res: Res
         const status = err?.statusCode || 500;
         res.status(status).json({
           success: false,
-          error: err?.message || 'Не удалось обновить оставшиеся посещения',
+          error: toUserFacingError(err, 'Не удалось обновить оставшиеся посещения'),
         });
         return;
       }

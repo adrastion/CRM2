@@ -1096,7 +1096,7 @@ export const payMarketer = asyncHandler(async (req: AuthenticatedRequest, res: R
   if (!marketerId || !amount) {
     res.status(400).json({
       success: false,
-      error: 'Требуются ID маркетолога и сумма',
+      error: 'Укажите маркетолога и сумму',
     });
     return;
   }
@@ -1685,7 +1685,7 @@ export const getTenantDeletionImpactHandler = asyncHandler(
   async (req: AuthenticatedRequest, res: Response<ApiResponse>) => {
     const { tenantId } = req.params;
     if (!tenantId) {
-      res.status(400).json({ success: false, error: 'Укажите ID школы' });
+      res.status(400).json({ success: false, error: 'Укажите школу' });
       return;
     }
     const tenant = await prisma.tenant.findUnique({
@@ -1708,7 +1708,7 @@ export const getTenantDeletionImpactHandler = asyncHandler(
 export const deleteTenant = asyncHandler(async (req: AuthenticatedRequest, res: Response<ApiResponse>) => {
   const { tenantId } = req.params;
   if (!tenantId) {
-    res.status(400).json({ success: false, error: 'Укажите ID школы' });
+    res.status(400).json({ success: false, error: 'Укажите школу' });
     return;
   }
 
@@ -1717,7 +1717,7 @@ export const deleteTenant = asyncHandler(async (req: AuthenticatedRequest, res: 
   if (!confirmSubdomain) {
     res.status(400).json({
       success: false,
-      error: 'Для подтверждения укажите поддомен школы (confirmSubdomain)',
+      error: 'Для подтверждения укажите поддомен школы',
     });
     return;
   }
@@ -1771,7 +1771,7 @@ export const bulkUpdateTenants = asyncHandler(async (req: AuthenticatedRequest, 
   if (!tenantIds || !Array.isArray(tenantIds) || tenantIds.length === 0) {
     res.status(400).json({
       success: false,
-      error: 'Требуются ID организаций',
+      error: 'Укажите организации',
     });
     return;
   }
@@ -2793,7 +2793,7 @@ export const saveDashboardPreset = asyncHandler(async (req: AuthenticatedRequest
   if (!name || !widgetOrder || !widgetVisibility) {
     res.status(400).json({
       success: false,
-      error: 'Укажите name, widgetOrder и widgetVisibility',
+      error: 'Укажите название, порядок и видимость виджетов',
     });
     return;
   }
@@ -2928,7 +2928,7 @@ export const linkTenantOwnerAsSuperAdmin = asyncHandler(async (
     where: { tenantId, role: 'OWNER', isActive: true },
   });
   if (!owner) {
-    res.status(400).json({ success: false, error: 'У школы нет активного OWNER' });
+    res.status(400).json({ success: false, error: 'У школы нет активного владельца' });
     return;
   }
 
@@ -2938,7 +2938,7 @@ export const linkTenantOwnerAsSuperAdmin = asyncHandler(async (
   if (alreadyLinked) {
     res.status(400).json({
       success: false,
-      error: 'OWNER уже привязан к супер-админу',
+      error: 'Владелец уже привязан к супер-администратору',
       data: { linkedSuperAdminId: alreadyLinked.id },
     });
     return;
@@ -2951,7 +2951,7 @@ export const linkTenantOwnerAsSuperAdmin = asyncHandler(async (
     if (byEmail.linkedUserId && byEmail.linkedUserId !== owner.id) {
       res.status(400).json({
         success: false,
-        error: 'Супер-админ с этим email уже привязан к другому пользователю',
+        error: 'Супер-администратор с этим адресом уже привязан к другому пользователю',
       });
       return;
     }
@@ -3020,7 +3020,7 @@ export const unlinkTenantOwnerSuperAdmin = asyncHandler(async (
     where: { tenantId, role: 'OWNER', isActive: true },
   });
   if (!owner) {
-    res.status(400).json({ success: false, error: 'У школы нет активного OWNER' });
+    res.status(400).json({ success: false, error: 'У школы нет активного владельца' });
     return;
   }
 
@@ -3028,7 +3028,7 @@ export const unlinkTenantOwnerSuperAdmin = asyncHandler(async (
     where: { linkedUserId: owner.id },
   });
   if (!linked) {
-    res.status(400).json({ success: false, error: 'OWNER не привязан к супер-админу' });
+    res.status(400).json({ success: false, error: 'Владелец не привязан к супер-администратору' });
     return;
   }
 
@@ -3080,7 +3080,7 @@ export const linkTenantOwnerAsTester = asyncHandler(async (
     where: { tenantId, role: 'OWNER', isActive: true },
   });
   if (!owner) {
-    res.status(400).json({ success: false, error: 'У школы нет активного OWNER' });
+    res.status(400).json({ success: false, error: 'У школы нет активного владельца' });
     return;
   }
 
@@ -3090,7 +3090,7 @@ export const linkTenantOwnerAsTester = asyncHandler(async (
   if (alreadyLinked) {
     res.status(400).json({
       success: false,
-      error: 'OWNER уже привязан к тестировщику',
+      error: 'Владелец уже привязан к тестировщику',
       data: { linkedTesterId: alreadyLinked.id },
     });
     return;
@@ -3103,7 +3103,7 @@ export const linkTenantOwnerAsTester = asyncHandler(async (
     if (byEmail.linkedUserId && byEmail.linkedUserId !== owner.id) {
       res.status(400).json({
         success: false,
-        error: 'Тестировщик с этим email уже привязан к другому пользователю',
+        error: 'Тестировщик с этим адресом уже привязан к другому пользователю',
       });
       return;
     }
@@ -3172,7 +3172,7 @@ export const unlinkTenantOwnerTester = asyncHandler(async (
     where: { tenantId, role: 'OWNER', isActive: true },
   });
   if (!owner) {
-    res.status(400).json({ success: false, error: 'У школы нет активного OWNER' });
+    res.status(400).json({ success: false, error: 'У школы нет активного владельца' });
     return;
   }
 
@@ -3180,7 +3180,7 @@ export const unlinkTenantOwnerTester = asyncHandler(async (
     where: { linkedUserId: owner.id },
   });
   if (!linked) {
-    res.status(400).json({ success: false, error: 'OWNER не привязан к тестировщику' });
+    res.status(400).json({ success: false, error: 'Владелец не привязан к тестировщику' });
     return;
   }
 
@@ -3296,7 +3296,7 @@ export const uploadMarketerLegalDocAdmin = asyncHandler(
     const key = String(req.params.key || '');
     const uploaded = (req as any).file as Express.Multer.File | undefined;
     if (!uploaded) {
-      res.status(400).json({ success: false, error: 'Прикрепите PDF-файл' });
+      res.status(400).json({ success: false, error: 'Прикрепите файл PDF' });
       return;
     }
     const superAdmin = (req as any).superAdmin;

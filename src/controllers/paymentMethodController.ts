@@ -309,7 +309,7 @@ export const getPaymentMethodQrFile = asyncHandler(
     const tenantId = requireTenant(req);
     const { id } = req.params;
     const row = await prisma.schoolPaymentMethod.findFirst({ where: { id, tenantId } });
-    if (!row?.qrStoragePath) throw notFound('QR не найден');
+    if (!row?.qrStoragePath) throw notFound('QR-код не найден');
     const abs = absoluteUploadPath(row.qrStoragePath);
     if (!fs.existsSync(abs)) throw notFound('Файл не найден');
     res.setHeader('Content-Type', row.mimeType || 'image/png');

@@ -1,6 +1,7 @@
 import { prisma } from '../lib/prisma';
 import { Response } from 'express';
 import { AuthenticatedRequest } from '../types';
+import { toUserFacingError } from '../utils/userFacingError';
 
 function membershipInclude() {
   return {
@@ -188,7 +189,7 @@ export const getMembershipStats = async (req: AuthenticatedRequest, res: Respons
   try {
     const tenantId = req.tenant?.id;
     if (!tenantId) {
-      res.status(400).json({ success: false, error: 'Требуется ID организации' });
+      res.status(400).json({ success: false, error: 'Требуется организация' });
       return;
     }
     const now = new Date();
@@ -294,7 +295,7 @@ export const createMembership = async (req: AuthenticatedRequest, res: Response)
   try {
     const tenantId = req.tenant?.id;
     if (!tenantId) {
-      res.status(400).json({ success: false, error: 'Требуется ID организации' });
+      res.status(400).json({ success: false, error: 'Требуется организация' });
       return;
     }
 
@@ -405,7 +406,7 @@ export const createMembership = async (req: AuthenticatedRequest, res: Response)
     res.status(201).json({ success: true, data: full });
   } catch (error: any) {
     console.error('Create membership error:', error);
-    res.status(500).json({ success: false, error: error.message || 'Не удалось создать абонемент' });
+    res.status(500).json({ success: false, error: toUserFacingError(error, 'Не удалось создать абонемент') });
   }
 };
 
@@ -532,7 +533,7 @@ export const updateMembership = async (req: AuthenticatedRequest, res: Response)
     res.json({ success: true, data: full });
   } catch (error: any) {
     console.error('Update membership error:', error);
-    res.status(500).json({ success: false, error: error.message || 'Не удалось обновить абонемент' });
+    res.status(500).json({ success: false, error: toUserFacingError(error, 'Не удалось обновить абонемент') });
   }
 };
 
@@ -612,7 +613,7 @@ export const archiveMembership = async (req: AuthenticatedRequest, res: Response
     res.json({ success: true, data: decorated });
   } catch (error: any) {
     console.error('Archive membership error:', error);
-    res.status(500).json({ success: false, error: error.message || 'Не удалось архивировать абонемент' });
+    res.status(500).json({ success: false, error: toUserFacingError(error, 'Не удалось архивировать абонемент') });
   }
 };
 
@@ -643,7 +644,7 @@ export const restoreMembership = async (req: AuthenticatedRequest, res: Response
     res.json({ success: true, data: decorated });
   } catch (error: any) {
     console.error('Restore membership error:', error);
-    res.status(500).json({ success: false, error: error.message || 'Не удалось восстановить абонемент' });
+    res.status(500).json({ success: false, error: toUserFacingError(error, 'Не удалось восстановить абонемент') });
   }
 };
 
@@ -681,7 +682,7 @@ export const duplicateMembership = async (req: AuthenticatedRequest, res: Respon
     res.status(201).json({ success: true, data: decorated });
   } catch (error: any) {
     console.error('Duplicate membership error:', error);
-    res.status(500).json({ success: false, error: error.message || 'Не удалось скопировать абонемент' });
+    res.status(500).json({ success: false, error: toUserFacingError(error, 'Не удалось скопировать абонемент') });
   }
 };
 
@@ -689,28 +690,28 @@ export const mergeMemberships = async (req: AuthenticatedRequest, res: Response)
   try {
     const tenantId = req.tenant?.id;
     if (!tenantId) {
-      res.status(400).json({ success: false, error: 'Требуется ID организации' });
+      res.status(400).json({ success: false, error: 'Требуется организация' });
       return;
     }
 
     const { targetId, sourceIds } = req.body as { targetId?: string; sourceIds?: string[] };
 
     if (!targetId || typeof targetId !== 'string') {
-      res.status(400).json({ success: false, error: 'Требуется targetId' });
+      res.status(400).json({ success: false, error: 'Укажите целевой абонемент' });
       return;
     }
     if (!Array.isArray(sourceIds) || sourceIds.length === 0) {
-      res.status(400).json({ success: false, error: 'sourceIds должен быть непустым массивом' });
+      res.status(400).json({ success: false, error: 'Список исходных абонементов не должен быть пустым' });
       return;
     }
 
     const uniqueSourceIds = [...new Set(sourceIds.map(String).filter(Boolean))];
     if (uniqueSourceIds.length === 0) {
-      res.status(400).json({ success: false, error: 'sourceIds должен быть непустым массивом' });
+      res.status(400).json({ success: false, error: 'Список исходных абонементов не должен быть пустым' });
       return;
     }
     if (uniqueSourceIds.includes(targetId)) {
-      res.status(400).json({ success: false, error: 'targetId не должен входить в sourceIds' });
+      res.status(400).json({ success: false, error: 'Целевой абонемент не должен быть среди исходных' });
       return;
     }
 
@@ -756,6 +757,6 @@ export const mergeMemberships = async (req: AuthenticatedRequest, res: Response)
     res.json({ success: true, data: full });
   } catch (error: any) {
     console.error('Merge memberships error:', error);
-    res.status(500).json({ success: false, error: error.message || 'Не удалось объединить абонементы' });
+    res.status(500).json({ success: false, error: toUserFacingError(error, 'Не удалось объединить абонементы') });
   }
 };

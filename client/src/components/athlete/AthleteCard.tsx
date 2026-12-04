@@ -173,7 +173,7 @@ const AthleteCard: React.FC<AthleteCardProps> = ({
         const card = await apiService.getAthleteCard(clientId);
         setData(card);
       } else {
-        if (!clientId) throw new Error('clientId required');
+        if (!clientId) throw new Error('Не указан клиент');
         const card = await loadStaffCard(clientId);
         setData(card);
       }
@@ -281,7 +281,7 @@ const AthleteCard: React.FC<AthleteCardProps> = ({
       }
       const email = String(p.email || '').trim();
       if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        setSnack(`У представителя ${i + 1} некорректный email`);
+        setSnack(`У представителя ${i + 1} некорректный адрес электронной почты`);
         return;
       }
     }
@@ -768,7 +768,7 @@ const AthleteCard: React.FC<AthleteCardProps> = ({
             ),
             payments: (
               <Typography sx={{ color: '#8B93A7' }}>
-                Платежи клиента — во вкладке «Финансы → Оплаты клиентов».
+                Платежи клиента — во вкладке «Финансы → Операции клиентов».
               </Typography>
             ),
             notes: (

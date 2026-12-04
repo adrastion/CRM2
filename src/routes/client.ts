@@ -36,6 +36,7 @@ import {
   staffDownloadCertificate,
 } from '../controllers/clientContractController';
 import { ensureUploadDir, uniqueUploadFilename } from '../utils/fileStorage';
+import { toUserFacingError } from '../utils/userFacingError';
 
 const contractUpload = multer({
   storage: multer.diskStorage({
@@ -84,7 +85,7 @@ router.post(
   (req, res, next) => {
     contractUpload.single('file')(req, res, (err) => {
       if (err) {
-        res.status(400).json({ success: false, error: err.message || 'Ошибка загрузки' });
+        res.status(400).json({ success: false, error: toUserFacingError(err, 'Ошибка загрузки') });
         return;
       }
       next();
@@ -100,7 +101,7 @@ router.post(
   (req, res, next) => {
     contractUpload.single('file')(req, res, (err) => {
       if (err) {
-        res.status(400).json({ success: false, error: err.message || 'Ошибка загрузки' });
+        res.status(400).json({ success: false, error: toUserFacingError(err, 'Ошибка загрузки') });
         return;
       }
       next();

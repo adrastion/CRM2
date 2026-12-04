@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import Joi from 'joi';
 import { ApiResponse } from '../types';
 import { normalizePhone } from '../utils/identifier';
+import { localizeJoiDetail } from '../utils/localizeJoi';
 
 /**
  * Телефон: принимает маскированный ввод (8 (999) 123-45-67), пишет в body +7XXXXXXXXXX.
@@ -39,10 +40,10 @@ export const validate = (schema: Joi.ObjectSchema) => {
     });
     
     if (error) {
-      const errorMessages = error.details.map(detail => ({
+      const errorMessages = error.details.map((detail) => ({
         field: detail.path.join('.'),
-        message: detail.message,
-        value: detail.context?.value
+        message: localizeJoiDetail(detail),
+        value: detail.context?.value,
       }));
 
       // Не логируем тело запроса целиком (пароли / PII)
@@ -50,8 +51,8 @@ export const validate = (schema: Joi.ObjectSchema) => {
 
       res.status(400).json({
         success: false,
-        error: 'Ошибка проверки данных',
-        data: errorMessages
+        error: errorMessages[0]?.message || 'Ошибка проверки данных',
+        data: errorMessages,
       });
       return;
     }
@@ -70,16 +71,16 @@ export const validateQuery = (schema: Joi.ObjectSchema) => {
     const { error } = schema.validate(req.query, { abortEarly: false });
     
     if (error) {
-      const errorMessages = error.details.map(detail => ({
+      const errorMessages = error.details.map((detail) => ({
         field: detail.path.join('.'),
-        message: detail.message,
-        value: detail.context?.value
+        message: localizeJoiDetail(detail),
+        value: detail.context?.value,
       }));
 
       res.status(400).json({
         success: false,
-        error: 'Ошибка проверки параметров запроса',
-        data: errorMessages
+        error: errorMessages[0]?.message || 'Ошибка проверки параметров запроса',
+        data: errorMessages,
       });
       return;
     }

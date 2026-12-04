@@ -131,8 +131,8 @@ const updateProfileSchema = Joi.object({
 
 const changeEmailSchema = Joi.object({
   newEmail: Joi.string().email().required().messages({
-    'string.email': 'Некорректный формат email',
-    'any.required': 'Новый email обязателен'
+    'string.email': 'Некорректный формат адреса электронной почты',
+    'any.required': 'Укажите новый адрес электронной почты'
   }),
   password: Joi.string().required().messages({
     'any.required': 'Пароль обязателен для подтверждения'
@@ -238,7 +238,7 @@ export const createUser = asyncHandler(async (req: AuthenticatedRequest, res: Re
   if (!req.tenantId) {
     res.status(400).json({
       success: false,
-      error: 'Требуется ID тенанта'
+      error: 'Требуется организация'
     });
     return;
   }
@@ -266,7 +266,7 @@ export const createUser = asyncHandler(async (req: AuthenticatedRequest, res: Re
     if (role !== 'ADMIN' && role !== 'TRAINER' && role !== 'PROMOTER') {
       res.status(400).json({
         success: false,
-        error: 'Роль должна быть ADMIN, TRAINER или PROMOTER'
+        error: 'Роль должна быть: администратор, тренер или промоутер'
       });
       return;
     }
@@ -425,7 +425,7 @@ export const changeEmail = asyncHandler(async (req: AuthenticatedRequest, res: R
   res.json({
     success: true,
     data: result,
-    message: 'Email успешно изменен'
+    message: 'Электронная почта успешно изменена'
   });
   return;
 });
@@ -589,7 +589,7 @@ export const deleteUser = asyncHandler(async (req: AuthenticatedRequest, res: Re
   if (!tenantId) {
     res.status(400).json({
       success: false,
-      error: 'ID организации не найден'
+      error: 'Организация не найдена'
     });
     return;
   }

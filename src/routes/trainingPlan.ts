@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { authenticate, requireOwnerOrTrainer } from '../middleware/auth';
 import {
+import { toUserFacingError } from '../utils/userFacingError';
   listExercises,
   createExercise,
   updateExercise,
@@ -39,7 +40,7 @@ router.post(
   (req, res, next) => {
     exerciseMediaUpload.single('file')(req, res, (err) => {
       if (err) {
-        res.status(400).json({ success: false, error: err.message || 'Ошибка загрузки' });
+        res.status(400).json({ success: false, error: toUserFacingError(err, 'Ошибка загрузки') });
         return;
       }
       next();

@@ -21,6 +21,7 @@ import { normalizeEmail } from '../utils/identifier';
 import { revokeSessionsOnVersionBump } from '../services/authSessionService';
 import { FinanceService } from '../services/financeService';
 import { getGroupBillingPlan } from '../services/groupMembershipBillingService';
+import { toUserFacingError } from '../utils/userFacingError';
 
 /** Контактные поля родителя без ЛК (пароль, sessionVersion и т.п.). */
 function mapParentContactFields(parent: any, tenantId: string, opts?: { forCreate?: boolean }) {
@@ -605,7 +606,7 @@ export const createClient = asyncHandler(async (req: AuthenticatedRequest, res: 
   if (!tenantId) {
     res.status(400).json({
       success: false,
-      error: 'Требуется ID организации'
+      error: 'Требуется организация'
     });
     return;
   }
@@ -1319,7 +1320,7 @@ export const exportClients = asyncHandler(async (req: AuthenticatedRequest, res:
   if (!tenantId) {
     res.status(400).json({
       success: false,
-      error: 'Требуется ID организации'
+      error: 'Требуется организация'
     });
     return;
   }
@@ -1424,7 +1425,7 @@ export const importClients = asyncHandler(async (req: AuthenticatedRequest, res:
   if (!tenantId) {
     res.status(400).json({
       success: false,
-      error: 'Требуется ID организации'
+      error: 'Требуется организация'
     });
     return;
   }
@@ -1526,7 +1527,7 @@ export const importClients = asyncHandler(async (req: AuthenticatedRequest, res:
       } catch (error: any) {
         results.errors.push({
           row: rowNumber,
-          error: error?.message || 'Неизвестная ошибка'
+          error: toUserFacingError(error, 'Неизвестная ошибка')
         });
       }
     }
@@ -1539,7 +1540,7 @@ export const importClients = asyncHandler(async (req: AuthenticatedRequest, res:
   } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error?.message || 'Ошибка при обработке Excel файла'
+      error: toUserFacingError(error, 'Ошибка при обработке Excel файла')
     });
   }
 });
@@ -1553,7 +1554,7 @@ export const assignClientTrial = asyncHandler(async (req: AuthenticatedRequest, 
   const { trainingId } = req.body || {};
 
   if (!tenantId) {
-    res.status(400).json({ success: false, error: 'Требуется ID организации' });
+    res.status(400).json({ success: false, error: 'Требуется организация' });
     return;
   }
   if (!trainingId || typeof trainingId !== 'string') {
@@ -1576,7 +1577,7 @@ export const assignClientTrial = asyncHandler(async (req: AuthenticatedRequest, 
     const status = err?.status || 500;
     res.status(status).json({
       success: false,
-      error: err?.message || 'Не удалось записать на пробное занятие',
+      error: toUserFacingError(err, 'Не удалось записать на пробное занятие'),
     });
   }
 });

@@ -158,7 +158,7 @@ export function attachChatNamespace(io: Server): void {
       async (threadId: string, cb?: (r: { ok: boolean; error?: string }) => void) => {
         try {
           if (!threadId) {
-            cb?.({ ok: false, error: 'Требуется threadId' });
+            cb?.({ ok: false, error: 'Укажите чат' });
             return;
           }
           const thread = await prisma.chatThread.findFirst({ where: { id: threadId } });

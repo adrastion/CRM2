@@ -12,7 +12,7 @@ export const getSettings = asyncHandler(async (req: AuthenticatedRequest, res: R
   if (!tenantId) {
     res.status(400).json({
       success: false,
-      error: 'Требуется ID организации'
+      error: 'Требуется организация'
     });
     return;
   }
@@ -76,7 +76,7 @@ export const updateSettings = asyncHandler(async (req: AuthenticatedRequest, res
   if (!tenantId) {
     res.status(400).json({
       success: false,
-      error: 'Требуется ID организации'
+      error: 'Требуется организация'
     });
     return;
   }
@@ -116,7 +116,7 @@ export const updateSettings = asyncHandler(async (req: AuthenticatedRequest, res
     } else if (typeof scheduleConfig !== 'object' || Array.isArray(scheduleConfig)) {
       res.status(400).json({
         success: false,
-        error: 'scheduleConfig должен быть объектом'
+        error: 'Настройки расписания должны быть объектом'
       });
       return;
     } else {
@@ -155,7 +155,7 @@ export const updateSettings = asyncHandler(async (req: AuthenticatedRequest, res
     } else if (!/^#[0-9A-Fa-f]{6}$/.test(raw)) {
       res.status(400).json({
         success: false,
-        error: 'Цвет задач должен быть в формате #RRGGBB'
+        error: 'Цвет задач должен быть в формате шестнадцатеричного кода, например #3B82F6'
       });
       return;
     } else {
@@ -319,7 +319,7 @@ export const resetMembershipFees = asyncHandler(async (req: AuthenticatedRequest
   if (!tenantId) {
     res.status(400).json({
       success: false,
-      error: 'Требуется ID организации'
+      error: 'Требуется организация'
     });
     return;
   }

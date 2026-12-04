@@ -27,7 +27,7 @@ const CreateFlowsContext = createContext<CreateFlowsContextValue | null>(null);
 export const useCreateFlows = (): CreateFlowsContextValue => {
   const ctx = useContext(CreateFlowsContext);
   if (!ctx) {
-    throw new Error('useCreateFlows must be used within CreateFlowsProvider');
+    throw new Error('Ошибка конфигурации приложения');
   }
   return ctx;
 };

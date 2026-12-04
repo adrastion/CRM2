@@ -11,7 +11,7 @@ import { revokeSessionsOnVersionBump, AuthActorType } from './authSessionService
 
 const RESET_TOKEN_TTL = '15m';
 const NEUTRAL_MSG =
-  'Если аккаунт с этим email существует, мы отправили код на почту';
+  'Если аккаунт с этим адресом существует, мы отправили код на почту';
 
 type ResetAccountRef = {
   accountType: OtpAccountType;
@@ -157,13 +157,13 @@ export class PasswordResetService {
 
   static async verifyCode(rawEmail: string, code: string) {
     const email = normalizeEmail(rawEmail);
-    if (!email) throw badRequest('Укажите email', 'email');
+    if (!email) throw badRequest('Укажите электронную почту', 'email');
 
     await EmailOtpService.verify({ email, purpose: 'reset', code });
 
     const accounts = await findResettableAccounts(email);
     if (accounts.length === 0) {
-      throw badRequest('Аккаунты с этим email не найдены', 'email');
+      throw badRequest('Аккаунты с этим адресом электронной почты не найдены', 'email');
     }
 
     const resetToken = jwt.sign(

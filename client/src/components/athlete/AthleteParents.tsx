@@ -140,7 +140,7 @@ const AthleteParents: React.FC<Props> = ({ parents, mode, editing, onChange, onR
                       helperText={
                         (p.email || '').trim() &&
                         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((p.email || '').trim())
-                          ? 'Некорректный email'
+                          ? 'Некорректный адрес электронной почты'
                           : undefined
                       }
                       fullWidth

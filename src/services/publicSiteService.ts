@@ -127,7 +127,7 @@ export class PublicSiteService {
     const data: Record<string, unknown> = {};
 
     if (input.socialLinks !== undefined) {
-      if (!Array.isArray(input.socialLinks)) throw badRequest('socialLinks должен быть массивом');
+      if (!Array.isArray(input.socialLinks)) throw badRequest('Ссылки на соцсети должны быть списком');
       const normalized = input.socialLinks.map((item, idx) => ({
         key: String(item?.key || `link-${idx}`).trim() || `link-${idx}`,
         label: String(item?.label || '').trim() || String(item?.key || 'Ссылка'),

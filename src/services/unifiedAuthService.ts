@@ -213,7 +213,7 @@ export class UnifiedAuthService {
   static parseIdentifier(raw: string): { type: IdentifierType; value: string } {
     const type = detectIdentifierType(raw);
     if (!type) {
-      throw badRequest('Введите корректный номер телефона или email', 'identifier');
+      throw badRequest('Введите корректный номер телефона или адрес электронной почты', 'identifier');
     }
     return {
       type,

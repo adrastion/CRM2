@@ -149,7 +149,7 @@ export const PromoCodeAdminAuthProvider: React.FC<PromoCodeAdminAuthProviderProp
 export const usePromoCodeAdminAuth = (): PromoCodeAdminAuthContextType => {
   const context = useContext(PromoCodeAdminAuthContext);
   if (context === undefined) {
-    throw new Error('usePromoCodeAdminAuth must be used within a PromoCodeAdminAuthProvider');
+    throw new Error('Ошибка конфигурации приложения');
   }
   return context;
 };

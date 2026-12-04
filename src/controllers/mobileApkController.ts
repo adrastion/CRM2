@@ -15,7 +15,7 @@ export const uploadMobileApk = asyncHandler(
   async (req: AuthenticatedRequest, res: Response<ApiResponse>) => {
     const uploaded = (req as any).file as Express.Multer.File | undefined;
     if (!uploaded) {
-      res.status(400).json({ success: false, error: 'Прикрепите APK-файл' });
+      res.status(400).json({ success: false, error: 'Прикрепите установочный файл Android (.apk)' });
       return;
     }
     const label =

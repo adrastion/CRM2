@@ -111,7 +111,7 @@ export const MarketerAuthProvider: React.FC<MarketerAuthProviderProps> = ({ chil
       try {
         const marketer = JSON.parse(marketerStr);
         if (!marketer?.id) {
-          throw new Error('Invalid marketer payload');
+          throw new Error('Некорректные данные маркетолога');
         }
         const tenant = parseStoredTenant(tenantStr);
 
@@ -193,7 +193,7 @@ export const MarketerAuthProvider: React.FC<MarketerAuthProviderProps> = ({ chil
 export const useMarketerAuth = (): MarketerAuthContextType => {
   const context = useContext(MarketerAuthContext);
   if (context === undefined) {
-    throw new Error('useMarketerAuth must be used within a MarketerAuthProvider');
+    throw new Error('Ошибка конфигурации приложения');
   }
   return context;
 };

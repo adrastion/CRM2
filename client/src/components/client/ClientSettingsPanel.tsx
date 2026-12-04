@@ -149,7 +149,7 @@ const ClientSettingsPanel: React.FC<Props> = ({ onLogoutEverywhere }) => {
         }
       } else {
         const ok = await unsubscribeActorPush('portal');
-        if (!ok) throw new Error('unsubscribe failed');
+        if (!ok) throw new Error('Не удалось отписаться от уведомлений');
         setPushOn(false);
         try {
           await apiService.updatePortalNotificationPrefs({ pushMasterEnabled: false });

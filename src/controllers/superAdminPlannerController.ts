@@ -153,7 +153,7 @@ export const listPlannerEvents = asyncHandler(
       new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0, 23, 59, 59, 999);
 
     if (rangeFrom > rangeTo) {
-      res.status(400).json({ success: false, error: 'from должен быть раньше to' });
+      res.status(400).json({ success: false, error: 'Дата начала должна быть раньше даты окончания' });
       return;
     }
 

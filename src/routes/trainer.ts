@@ -4,6 +4,7 @@ import { authenticate, requireOwnerAdminOrTrainer } from '../middleware/auth';
 import { checkSubscriptionLimit } from '../middleware/subscriptionLimits';
 import { ensureUploadDir, uniqueUploadFilename } from '../utils/fileStorage';
 import {
+import { toUserFacingError } from '../utils/userFacingError';
   getTrainers,
   getTrainerById,
   createTrainer,
@@ -78,7 +79,7 @@ router.post(
   (req, res, next) => {
     trainerDocsUpload.single('file')(req, res, (err) => {
       if (err) {
-        res.status(400).json({ success: false, error: err.message || 'Ошибка загрузки' });
+        res.status(400).json({ success: false, error: toUserFacingError(err, 'Ошибка загрузки') });
         return;
       }
       next();

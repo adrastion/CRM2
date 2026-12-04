@@ -501,7 +501,7 @@ const SupportFAB: React.FC = () => {
             files: opts.files,
           });
       const id = data.ticket?.id;
-      if (!id) throw new Error('no ticket');
+      if (!id) throw new Error('Обращение в поддержку не создано');
       setPendingFiles([]);
       setFirstMessage('');
       setSubject('');

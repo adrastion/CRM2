@@ -37,13 +37,13 @@ export const superAdminCreatePlatformStaffUser = asyncHandler(async (req: Reques
   };
 
   if (!email || !role || !firstName || !lastName) {
-    res.status(400).json({ success: false, error: 'Укажите email, role, firstName, lastName' });
+    res.status(400).json({ success: false, error: 'Укажите электронную почту, роль, имя и фамилию' });
     return;
   }
 
   const normalizedEmail = email.toLowerCase().trim();
   if (!normalizedEmail.includes('@')) {
-    res.status(400).json({ success: false, error: 'Некорректный email' });
+    res.status(400).json({ success: false, error: 'Некорректный адрес электронной почты' });
     return;
   }
   if (!['SUPPORT', 'DESIGNER', 'SECURITY'].includes(role)) {
@@ -53,7 +53,7 @@ export const superAdminCreatePlatformStaffUser = asyncHandler(async (req: Reques
 
   const existing = await prisma.platformStaffUser.findUnique({ where: { email: normalizedEmail } });
   if (existing) {
-    res.status(409).json({ success: false, error: 'Пользователь с таким email уже существует' });
+    res.status(409).json({ success: false, error: 'Пользователь с таким адресом электронной почты уже существует' });
     return;
   }
 

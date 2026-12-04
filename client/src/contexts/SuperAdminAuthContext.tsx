@@ -168,7 +168,7 @@ export const SuperAdminAuthProvider: React.FC<SuperAdminAuthProviderProps> = ({ 
 export const useSuperAdminAuth = (): SuperAdminAuthContextType => {
   const context = useContext(SuperAdminAuthContext);
   if (context === undefined) {
-    throw new Error('useSuperAdminAuth must be used within a SuperAdminAuthProvider');
+    throw new Error('Ошибка конфигурации приложения');
   }
   return context;
 };

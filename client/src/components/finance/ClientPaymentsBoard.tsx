@@ -114,9 +114,18 @@ function Spark({ color }: { color: string }) {
   );
 }
 
+/** Сумма к оплате: бэкенд remaining = оплачено − начислено (долг отрицательный). */
+function amountDue(row: Pick<FinanceMembershipRow, 'remaining' | 'debt'>): number {
+  if (row.debt != null && Number.isFinite(Number(row.debt))) {
+    return Math.max(0, Number(row.debt));
+  }
+  return Math.max(0, -Number(row.remaining || 0));
+}
+
 function deriveStatus(row: FinanceMembershipRow): PayStatus {
-  if (row.status === 'paid' || (row.remaining <= 0.009 && row.paidAmount > 0)) return 'paid';
-  if (row.status === 'partial' || (row.paidAmount > 0 && row.remaining > 0.009)) return 'partial';
+  const due = amountDue(row);
+  if (row.status === 'paid' || (due <= 0.009 && row.paidAmount > 0)) return 'paid';
+  if (row.status === 'partial' || (row.paidAmount > 0 && due > 0.009)) return 'partial';
   const month = /^\d{4}-\d{2}$/.test(row.periodKey) ? new Date(`${row.periodKey}-01`) : null;
   if (month && isBefore(month, startOfMonth(new Date()))) return 'overdue';
   return 'unpaid';
@@ -232,9 +241,9 @@ const ClientPaymentsBoard: React.FC<Props> = ({
 
   const totals = useMemo(() => {
     const paid = rows.reduce((s, r) => s + r.paidAmount, 0);
-    const expected = rows.reduce((s, r) => s + Math.max(0, r.remaining), 0);
+    const expected = rows.reduce((s, r) => s + amountDue(r), 0);
     const overdueRows = enriched.filter((r) => r.payStatus === 'overdue');
-    const overdue = overdueRows.reduce((s, r) => s + Math.max(0, r.remaining), 0);
+    const overdue = overdueRows.reduce((s, r) => s + amountDue(r), 0);
     const payers = new Set(rows.filter((r) => r.paidAmount > 0).map((r) => r.clientId)).size;
     const clientsTotal = new Set(rows.map((r) => r.clientId)).size;
     const partial = enriched.filter((r) => r.payStatus === 'partial');
@@ -247,9 +256,9 @@ const ClientPaymentsBoard: React.FC<Props> = ({
       payers,
       clientsTotal,
       partialCount: partial.length,
-      partialSum: partial.reduce((s, r) => s + Math.max(0, r.remaining), 0),
+      partialSum: partial.reduce((s, r) => s + amountDue(r), 0),
       unpaidCount: unpaid.length,
-      unpaidSum: unpaid.reduce((s, r) => s + Math.max(0, r.remaining), 0),
+      unpaidSum: unpaid.reduce((s, r) => s + amountDue(r), 0),
     };
   }, [rows, enriched]);
 
@@ -335,15 +344,19 @@ const ClientPaymentsBoard: React.FC<Props> = ({
             tint="#E7F8F2"
             title="Оплачено за месяц"
             value={formatMoney(totals.paid)}
-            hint="+12% к прошлому месяцу"
-            hintColor="#12B981"
+            hint="за выбранный период"
+            hintColor="#8B93A7"
           />
           <Metric
             icon={<AccessTimeOutlined sx={{ fontSize: 18, color: '#E07A12' }} />}
             tint="#FFF4E8"
             title="Ожидается оплат"
             value={formatMoney(totals.expected)}
-            hint="+6% к прошлому месяцу"
+            hint={
+              totals.expected === 0
+                ? 'нет ожидающих оплат'
+                : 'к оплате по начислениям'
+            }
             hintColor="#E07A12"
             spark="#E07A12"
           />

@@ -52,7 +52,7 @@ const SupportAttachmentBubble: React.FC<{
         if (cancelled) return;
         // Axios иногда отдаёт JSON-ошибку как blob
         if (String(mimeType || blob.type || '').includes('application/json')) {
-          throw new Error('not an image');
+          throw new Error('Файл не является изображением');
         }
         const u = URL.createObjectURL(blob);
         revoked = u;
@@ -73,7 +73,7 @@ const SupportAttachmentBubble: React.FC<{
     try {
       const { blob, filename, mimeType } = await loadAttachmentBlob(mode, attachment.id);
       if (String(mimeType || blob.type || '').includes('application/json')) {
-        throw new Error('download failed');
+        throw new Error('Не удалось скачать файл');
       }
       const { downloadBlob } = await import('../../capacitor/nativeDownload');
       const name = filename || attachment.originalName || 'file';

@@ -75,7 +75,7 @@ export const PlatformStaffAuthProvider: React.FC<{ children: ReactNode }> = ({ c
 export const usePlatformStaffAuth = (): PlatformStaffAuthContextType => {
   const ctx = useContext(PlatformStaffAuthContext);
   if (!ctx) {
-    throw new Error('usePlatformStaffAuth must be used within PlatformStaffAuthProvider');
+    throw new Error('Ошибка конфигурации приложения');
   }
   return ctx;
 };

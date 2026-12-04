@@ -408,8 +408,8 @@ const TrainerSalaryBoard: React.FC<Props> = ({
             tint="#E7F8F2"
             title="К выплате тренерам"
             value={formatMoney(totals.remaining)}
-            hint="+12% к прошлому месяцу"
-            hintColor="#12B981"
+            hint="за выбранный период"
+            hintColor="#8B93A7"
             spark="#12B981"
           />
           <Metric
@@ -417,8 +417,8 @@ const TrainerSalaryBoard: React.FC<Props> = ({
             tint="#E7F8F2"
             title="Выплачено за месяц"
             value={formatMoney(totals.paid)}
-            hint="+18% к прошлому месяцу"
-            hintColor="#12B981"
+            hint="за выбранный период"
+            hintColor="#8B93A7"
             spark="#12B981"
           />
           <Metric
@@ -435,8 +435,8 @@ const TrainerSalaryBoard: React.FC<Props> = ({
             tint="#F3EEFF"
             title="Средняя выплата"
             value={formatMoney(totals.avg)}
-            hint="+7% к прошлому месяцу"
-            hintColor="#12B981"
+            hint="по тренерам в расчёте"
+            hintColor="#8B93A7"
             spark="#7E57C2"
             chart="bars"
           />

@@ -173,12 +173,12 @@ export class SupportPromoService {
 
     const ticketKind = String(input.ticketKind || 'GENERAL').toUpperCase();
     if (!['GENERAL', 'QUICK_SETUP'].includes(ticketKind)) {
-      throw badRequest('ticketKind: GENERAL или QUICK_SETUP', 'ticketKind');
+      throw badRequest('Тип обращения: обычное или быстрая настройка', 'ticketKind');
     }
 
     const accountScope = String(input.accountScope || 'ALL').toUpperCase();
     if (!ACCOUNT_SCOPES.has(accountScope)) {
-      throw badRequest('accountScope: ALL или NEW', 'accountScope');
+      throw badRequest('Охват аккаунтов: все или только новые', 'accountScope');
     }
 
     const key = input.key != null ? String(input.key).trim() || null : null;
@@ -265,14 +265,14 @@ export class SupportPromoService {
     if (input.ticketKind !== undefined) {
       const ticketKind = String(input.ticketKind || '').toUpperCase();
       if (!['GENERAL', 'QUICK_SETUP'].includes(ticketKind)) {
-        throw badRequest('ticketKind: GENERAL или QUICK_SETUP', 'ticketKind');
+        throw badRequest('Тип обращения: обычное или быстрая настройка', 'ticketKind');
       }
       data.ticketKind = ticketKind;
     }
     if (input.accountScope !== undefined) {
       const accountScope = String(input.accountScope || '').toUpperCase();
       if (!ACCOUNT_SCOPES.has(accountScope)) {
-        throw badRequest('accountScope: ALL или NEW', 'accountScope');
+        throw badRequest('Охват аккаунтов: все или только новые', 'accountScope');
       }
       data.accountScope = accountScope;
     }
@@ -302,7 +302,7 @@ export class SupportPromoService {
 
   static async reorder(ids: string[]) {
     const list = (ids || []).map(String).filter(Boolean);
-    if (!list.length) throw badRequest('Укажите ids');
+    if (!list.length) throw badRequest('Укажите идентификаторы');
     await prisma.$transaction(
       list.map((id, index) =>
         prisma.supportPromo.update({

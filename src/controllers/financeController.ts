@@ -6,6 +6,7 @@ import { FinanceService, FinanceDirection } from '../services/financeService';
 import { accrueForPayment } from '../services/trainerSalaryService';
 import { badRequest, forbidden } from '../utils/httpError';
 import {
+import { toUserFacingError } from '../utils/userFacingError';
   notifyClientDebt,
   notifyClientPaymentReceived,
   notifyFinanceChange,
@@ -19,6 +20,39 @@ function parseList(value: unknown): string[] | undefined {
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean);
+}
+
+/**
+ * Создаёт оплату, не нарушая partial unique
+ * (tenantId, clientId, groupId, periodKey) для ежемесячных платежей.
+ * При конфликте — уникальный суффикс periodKey (-dup-…).
+ */
+async function createPaymentAvoidingPeriodClash(
+  data: Parameters<typeof prisma.payment.create>[0]['data']
+) {
+  try {
+    return await prisma.payment.create({
+      data,
+      include: { client: true },
+    });
+  } catch (err: any) {
+    const isUnique =
+      err?.code === 'P2002' &&
+      Array.isArray(err?.meta?.target) &&
+      err.meta.target.includes('periodKey');
+    if (!isUnique || !data || typeof data !== 'object' || Array.isArray(data)) {
+      throw err;
+    }
+    const periodKey = (data as { periodKey?: string | null }).periodKey;
+    if (!periodKey) throw err;
+    return await prisma.payment.create({
+      data: {
+        ...(data as object),
+        periodKey: `${periodKey}-dup-${Date.now().toString(36)}`,
+      } as typeof data,
+      include: { client: true },
+    });
+  }
 }
 
 function parseDate(value: unknown): Date | undefined {
@@ -191,7 +225,7 @@ async function assertSeniorCanAccessPayment(
 
 export const listFinanceTypes = asyncHandler(async (req: AuthenticatedRequest, res: Response<ApiResponse>) => {
   if (!req.tenant?.id) {
-    res.status(400).json({ success: false, error: 'Требуется ID организации' });
+    res.status(400).json({ success: false, error: 'Требуется организация' });
     return;
   }
   const types = await FinanceService.listTypes(req.tenant.id);
@@ -200,7 +234,7 @@ export const listFinanceTypes = asyncHandler(async (req: AuthenticatedRequest, r
 
 export const createFinanceType = asyncHandler(async (req: AuthenticatedRequest, res: Response<ApiResponse>) => {
   if (!req.tenant?.id) {
-    res.status(400).json({ success: false, error: 'Требуется ID организации' });
+    res.status(400).json({ success: false, error: 'Требуется организация' });
     return;
   }
   const type = await FinanceService.createType(req.tenant.id, {
@@ -213,7 +247,7 @@ export const createFinanceType = asyncHandler(async (req: AuthenticatedRequest, 
 
 export const listFinanceOperations = asyncHandler(async (req: AuthenticatedRequest, res: Response<ApiResponse>) => {
   if (!req.tenant?.id) {
-    res.status(400).json({ success: false, error: 'Требуется ID организации' });
+    res.status(400).json({ success: false, error: 'Требуется организация' });
     return;
   }
 
@@ -251,7 +285,7 @@ export const listFinanceOperations = asyncHandler(async (req: AuthenticatedReque
 
 export const createFinanceOperation = asyncHandler(async (req: AuthenticatedRequest, res: Response<ApiResponse>) => {
   if (!req.tenant?.id) {
-    res.status(400).json({ success: false, error: 'Требуется ID организации' });
+    res.status(400).json({ success: false, error: 'Требуется организация' });
     return;
   }
 
@@ -323,12 +357,12 @@ export const createFinanceOperation = asyncHandler(async (req: AuthenticatedRequ
 
 export const deleteFinanceOperation = asyncHandler(async (req: AuthenticatedRequest, res: Response<ApiResponse>) => {
   if (!req.tenant?.id) {
-    res.status(400).json({ success: false, error: 'Требуется ID организации' });
+    res.status(400).json({ success: false, error: 'Требуется организация' });
     return;
   }
   const { id } = req.params;
   if (!id) {
-    throw badRequest('Укажите ID операции');
+    throw badRequest('Укажите операцию');
   }
   await FinanceService.deleteOperation(req.tenant.id, id);
 
@@ -349,7 +383,7 @@ export const deleteFinanceOperation = asyncHandler(async (req: AuthenticatedRequ
 export const purgeUnlinkedFinanceHistory = asyncHandler(
   async (req: AuthenticatedRequest, res: Response<ApiResponse>) => {
     if (!req.tenant?.id) {
-      res.status(400).json({ success: false, error: 'Требуется ID организации' });
+      res.status(400).json({ success: false, error: 'Требуется организация' });
       return;
     }
     const data = await FinanceService.purgeUnlinkedSalaryAndClientHistory(req.tenant.id);
@@ -363,12 +397,12 @@ export const purgeUnlinkedFinanceHistory = asyncHandler(
 
 export const payoutTrainerSalary = asyncHandler(async (req: AuthenticatedRequest, res: Response<ApiResponse>) => {
   if (!req.tenant?.id) {
-    res.status(400).json({ success: false, error: 'Требуется ID организации' });
+    res.status(400).json({ success: false, error: 'Требуется организация' });
     return;
   }
 
   const trainerId = String(req.body.trainerId || '');
-  if (!trainerId) throw badRequest('Укажите trainerId', 'trainerId');
+  if (!trainerId) throw badRequest('Укажите тренера', 'trainerId');
   const allowedTrainerIds = await resolveAllowedTrainerIdsForFinance(req);
   if (allowedTrainerIds && !allowedTrainerIds.includes(trainerId)) {
     res.status(403).json({ success: false, error: 'Нет доступа к выплате этому тренеру' });
@@ -404,7 +438,7 @@ export const payoutTrainerSalary = asyncHandler(async (req: AuthenticatedRequest
 
 export const getSalarySummary = asyncHandler(async (req: AuthenticatedRequest, res: Response<ApiResponse>) => {
   if (!req.tenant?.id) {
-    res.status(400).json({ success: false, error: 'Требуется ID организации' });
+    res.status(400).json({ success: false, error: 'Требуется организация' });
     return;
   }
 
@@ -436,7 +470,7 @@ export const getSalarySummary = asyncHandler(async (req: AuthenticatedRequest, r
 export const getMembershipFinanceSummary = asyncHandler(
   async (req: AuthenticatedRequest, res: Response<ApiResponse>) => {
     if (!req.tenant?.id) {
-      res.status(400).json({ success: false, error: 'Требуется ID организации' });
+      res.status(400).json({ success: false, error: 'Требуется организация' });
       return;
     }
 
@@ -468,7 +502,7 @@ export const getMembershipFinanceSummary = asyncHandler(
 export const receiveMembershipPayment = asyncHandler(
   async (req: AuthenticatedRequest, res: Response<ApiResponse>) => {
     if (!req.tenant?.id) {
-      res.status(400).json({ success: false, error: 'Требуется ID организации' });
+      res.status(400).json({ success: false, error: 'Требуется организация' });
       return;
     }
 
@@ -490,7 +524,7 @@ export const receiveMembershipPayment = asyncHandler(
 
     const { paymentId, clientId, amount, notes, periodKey } = req.body;
     if (!paymentId && !clientId) {
-      throw badRequest('Укажите paymentId или clientId', 'paymentId');
+      throw badRequest('Укажите платёж или клиента', 'paymentId');
     }
 
     const increment = amount != null ? Number(amount) : NaN;
@@ -678,22 +712,19 @@ export const receiveMembershipPayment = asyncHandler(
         (paidReference.periodKey && /^\d{4}-\d{2}$/.test(paidReference.periodKey)
           ? paidReference.periodKey
           : null);
-      const extra = await prisma.payment.create({
-        data: {
-          tenantId: req.tenant.id,
-          clientId: targetClientId,
-          amount: increment,
-          type: paidReference.type,
-          status: 'paid',
-          paidAt: new Date(),
-          isMonthlyPayment: paidReference.isMonthlyPayment,
-          branchId: paidReference.branchId,
-          groupId: paidReference.groupId,
-          membershipId: paidReference.membershipId,
-          periodKey: yyyyMm,
-          notes: mergeChargeNotes(paidReference.notes, notes, ['[payment-excess]']),
-        },
-        include: { client: true },
+      const extra = await createPaymentAvoidingPeriodClash({
+        tenantId: req.tenant.id,
+        clientId: targetClientId,
+        amount: increment,
+        type: paidReference.type,
+        status: 'paid',
+        paidAt: new Date(),
+        isMonthlyPayment: paidReference.isMonthlyPayment,
+        branchId: paidReference.branchId,
+        groupId: paidReference.groupId,
+        membershipId: paidReference.membershipId,
+        periodKey: yyyyMm,
+        notes: mergeChargeNotes(paidReference.notes, notes, ['[payment-excess]']),
       });
       await FinanceService.recordPaymentIncome(extra, clientName);
       await accrueTrainerFromPaidPayment(req.tenant.id, extra);
@@ -709,19 +740,16 @@ export const receiveMembershipPayment = asyncHandler(
       if (!client) throw badRequest('Клиент не найден', 'clientId');
       const clientName = `${client.lastName} ${client.firstName}`.trim();
       const packNote = packIdFromPeriod ? `clientMembershipId=${packIdFromPeriod}` : null;
-      const extra = await prisma.payment.create({
-        data: {
-          tenantId: req.tenant.id,
-          clientId: targetClientId,
-          amount: increment,
-          type: 'membership',
-          status: 'paid',
-          paidAt: new Date(),
-          isMonthlyPayment: true,
-          periodKey: periodKeyStr,
-          notes: mergeChargeNotes(packNote, notes, ['[payment-excess]']),
-        },
-        include: { client: true },
+      const extra = await createPaymentAvoidingPeriodClash({
+        tenantId: req.tenant.id,
+        clientId: targetClientId,
+        amount: increment,
+        type: 'membership',
+        status: 'paid',
+        paidAt: new Date(),
+        isMonthlyPayment: true,
+        periodKey: periodKeyStr,
+        notes: mergeChargeNotes(packNote, notes, ['[payment-excess]']),
       });
       await FinanceService.recordPaymentIncome(extra, clientName);
       await accrueTrainerFromPaidPayment(req.tenant.id, extra);
@@ -766,22 +794,19 @@ export const receiveMembershipPayment = asyncHandler(
 
       const excess = increment - pendingAmt;
       if (excess > 0) {
-        const extra = await prisma.payment.create({
-          data: {
-            tenantId: req.tenant.id,
-            clientId: pendingPayment.clientId,
-            amount: excess,
-            type: pendingPayment.type,
-            status: 'paid',
-            paidAt: new Date(),
-            isMonthlyPayment: pendingPayment.isMonthlyPayment,
-            branchId: pendingPayment.branchId,
-            groupId: pendingPayment.groupId,
-            membershipId: pendingPayment.membershipId,
-            periodKey: chargePeriodKey,
-            notes: mergeChargeNotes(pendingPayment.notes, notes, ['[payment-excess]']),
-          },
-          include: { client: true },
+        const extra = await createPaymentAvoidingPeriodClash({
+          tenantId: req.tenant.id,
+          clientId: pendingPayment.clientId,
+          amount: excess,
+          type: pendingPayment.type,
+          status: 'paid',
+          paidAt: new Date(),
+          isMonthlyPayment: pendingPayment.isMonthlyPayment,
+          branchId: pendingPayment.branchId,
+          groupId: pendingPayment.groupId,
+          membershipId: pendingPayment.membershipId,
+          periodKey: chargePeriodKey,
+          notes: mergeChargeNotes(pendingPayment.notes, notes, ['[payment-excess]']),
         });
         await FinanceService.recordPaymentIncome(extra, clientName);
         await accrueTrainerFromPaidPayment(req.tenant.id, extra);
@@ -800,24 +825,21 @@ export const receiveMembershipPayment = asyncHandler(
         },
       });
 
-      resultPayment = await prisma.payment.create({
-        data: {
-          tenantId: req.tenant.id,
-          clientId: pendingPayment.clientId,
-          amount: increment,
-          type: pendingPayment.type,
-          status: 'paid',
-          paidAt: new Date(),
-          isMonthlyPayment: pendingPayment.isMonthlyPayment,
-          branchId: pendingPayment.branchId,
-          groupId: pendingPayment.groupId,
-          membershipId: pendingPayment.membershipId,
-          periodKey: chargePeriodKey,
-          dueDate: pendingPayment.dueDate,
-          originalAmount: chargeOriginal,
-          notes: mergeChargeNotes(pendingPayment.notes, notes),
-        },
-        include: { client: true },
+      resultPayment = await createPaymentAvoidingPeriodClash({
+        tenantId: req.tenant.id,
+        clientId: pendingPayment.clientId,
+        amount: increment,
+        type: pendingPayment.type,
+        status: 'paid',
+        paidAt: new Date(),
+        isMonthlyPayment: pendingPayment.isMonthlyPayment,
+        branchId: pendingPayment.branchId,
+        groupId: pendingPayment.groupId,
+        membershipId: pendingPayment.membershipId,
+        periodKey: chargePeriodKey,
+        dueDate: pendingPayment.dueDate,
+        originalAmount: chargeOriginal,
+        notes: mergeChargeNotes(pendingPayment.notes, notes),
       });
       await FinanceService.recordPaymentIncome(resultPayment, clientName);
       await accrueTrainerFromPaidPayment(req.tenant.id, resultPayment);
@@ -845,7 +867,7 @@ export const receiveMembershipPayment = asyncHandler(
 export const correctMembershipAccrual = asyncHandler(
   async (req: AuthenticatedRequest, res: Response<ApiResponse>) => {
     if (!req.tenant?.id) {
-      res.status(400).json({ success: false, error: 'Требуется ID организации' });
+      res.status(400).json({ success: false, error: 'Требуется организация' });
       return;
     }
     if (!req.user?.id) {
@@ -854,7 +876,7 @@ export const correctMembershipAccrual = asyncHandler(
     }
 
     const { clientId, paymentId, newAmount, reason, occurredAt, periodKey } = req.body;
-    if (!clientId) throw badRequest('Укажите clientId', 'clientId');
+    if (!clientId) throw badRequest('Укажите клиента', 'clientId');
     await assertSeniorCanAccessClient(req, String(clientId));
 
     const result = await FinanceService.correctMembershipAccrual(req.tenant.id, {
@@ -875,12 +897,12 @@ export const correctMembershipAccrual = asyncHandler(
 export const updateMembershipAmount = asyncHandler(
   async (req: AuthenticatedRequest, res: Response<ApiResponse>) => {
     if (!req.tenant?.id) {
-      res.status(400).json({ success: false, error: 'Требуется ID организации' });
+      res.status(400).json({ success: false, error: 'Требуется организация' });
       return;
     }
 
     const { paymentId, amount, notes } = req.body;
-    if (!paymentId) throw badRequest('Укажите paymentId', 'paymentId');
+    if (!paymentId) throw badRequest('Укажите платёж', 'paymentId');
     const newAmount = Number(amount);
     if (!Number.isFinite(newAmount) || newAmount < 0) {
       throw badRequest('Некорректная сумма', 'amount');
@@ -940,12 +962,12 @@ export const updateMembershipAmount = asyncHandler(
 export const changeMembershipPack = asyncHandler(
   async (req: AuthenticatedRequest, res: Response<ApiResponse>) => {
     if (!req.tenant?.id) {
-      res.status(400).json({ success: false, error: 'Требуется ID организации' });
+      res.status(400).json({ success: false, error: 'Требуется организация' });
       return;
     }
     const { clientId, membershipId } = req.body;
-    if (!clientId) throw badRequest('Укажите clientId', 'clientId');
-    if (!membershipId) throw badRequest('Укажите membershipId', 'membershipId');
+    if (!clientId) throw badRequest('Укажите клиента', 'clientId');
+    if (!membershipId) throw badRequest('Укажите абонемент', 'membershipId');
     await assertSeniorCanAccessClient(req, String(clientId));
 
     const { changeClientMembershipPack } = await import('../services/clientMembershipService');
@@ -958,7 +980,7 @@ export const changeMembershipPack = asyncHandler(
       res.json({ success: true, data: result });
     } catch (err: any) {
       const status = err?.statusCode || 500;
-      res.status(status).json({ success: false, error: err?.message || 'Не удалось сменить абонемент' });
+      res.status(status).json({ success: false, error: toUserFacingError(err, 'Не удалось сменить абонемент') });
     }
   }
 );
@@ -967,7 +989,7 @@ export const changeMembershipPack = asyncHandler(
 export const getMonthChargesBreakdown = asyncHandler(
   async (req: AuthenticatedRequest, res: Response<ApiResponse>) => {
     if (!req.tenant?.id) {
-      res.status(400).json({ success: false, error: 'Требуется ID организации' });
+      res.status(400).json({ success: false, error: 'Требуется организация' });
       return;
     }
     const clientId = typeof req.query.clientId === 'string' ? req.query.clientId : undefined;
@@ -1004,7 +1026,7 @@ export const getMonthChargesBreakdown = asyncHandler(
 
 export const getFinanceRefs = asyncHandler(async (req: AuthenticatedRequest, res: Response<ApiResponse>) => {
   if (!req.tenant?.id) {
-    res.status(400).json({ success: false, error: 'Требуется ID организации' });
+    res.status(400).json({ success: false, error: 'Требуется организация' });
     return;
   }
   const data = await FinanceService.getRefs(req.tenant.id);

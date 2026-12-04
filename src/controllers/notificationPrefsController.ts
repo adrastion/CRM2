@@ -208,7 +208,7 @@ async function handleUnsubscribe(
 ) {
   const endpoint = body?.endpoint || body?.subscription?.endpoint;
   if (!endpoint) {
-    res.status(400).json({ success: false, error: 'Требуется endpoint' });
+    res.status(400).json({ success: false, error: 'Не указан адрес подписки на уведомления' });
     return;
   }
   await removeActorPushSubscription(actorType, actorId, String(endpoint));
@@ -218,7 +218,7 @@ async function handleUnsubscribe(
 export const getSharedVapidKey = asyncHandler(async (_req: Request, res: Response<ApiResponse>) => {
   const publicKey = getVapidPublicKey();
   if (!publicKey) {
-    res.status(503).json({ success: false, error: 'Push-уведомления не настроены' });
+    res.status(503).json({ success: false, error: 'Всплывающие уведомления не настроены' });
     return;
   }
   res.json({ success: true, data: { publicKey } });

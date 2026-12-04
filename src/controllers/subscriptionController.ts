@@ -3,6 +3,7 @@ import { AuthenticatedRequest } from '../types';
 import { SubscriptionService, PlanType } from '../services/subscriptionService';
 import { PlanCatalogService } from '../services/planCatalogService';
 import { asyncHandler } from '../middleware/errorHandler';
+import { toUserFacingError } from '../utils/userFacingError';
 
 /**
  * Получить текущую подписку
@@ -11,7 +12,7 @@ export const getSubscription = asyncHandler(async (req: AuthenticatedRequest, re
   if (!req.tenant?.id) {
     res.status(400).json({
       success: false,
-      error: 'Требуется ID организации',
+      error: 'Требуется организация',
     });
     return;
   }
@@ -39,7 +40,7 @@ export const createPayment = asyncHandler(async (req: AuthenticatedRequest, res:
   if (!req.tenant?.id) {
     res.status(400).json({
       success: false,
-      error: 'Требуется ID организации',
+      error: 'Требуется организация',
     });
     return;
   }
@@ -79,7 +80,7 @@ export const getPromoCodeStatus = asyncHandler(async (req: AuthenticatedRequest,
   if (!req.tenant?.id) {
     res.status(400).json({
       success: false,
-      error: 'Требуется ID организации',
+      error: 'Требуется организация',
     });
     return;
   }
@@ -105,7 +106,7 @@ export const validatePromoCode = asyncHandler(async (req: AuthenticatedRequest, 
   if (!req.tenant?.id) {
     res.status(400).json({
       success: false,
-      error: 'Требуется ID организации',
+      error: 'Требуется организация',
     });
     return;
   }
@@ -187,7 +188,7 @@ export const validatePromoCode = asyncHandler(async (req: AuthenticatedRequest, 
     
     res.status(400).json({
       success: false,
-      error: error.message || 'Неверный промокод',
+      error: toUserFacingError(error, 'Неверный промокод'),
       hasUsedMarketerPromo, // Информация для фронтенда
       hasUsedNonMarketerPromo,
       canUseNonMarketerPromo: hasUsedMarketerPromo && !hasUsedNonMarketerPromo, // Можно использовать промокод без маркетолога, если использован промокод маркетолога
@@ -219,7 +220,7 @@ export const handleWebhook = asyncHandler(async (req: Request, res: Response) =>
     console.error('Webhook error:', error);
     res.status(400).json({
       success: false,
-      error: error.message || 'Ошибка обработки webhook',
+      error: toUserFacingError(error, 'Ошибка обработки webhook'),
     });
   }
 });
@@ -231,7 +232,7 @@ export const updatePlan = asyncHandler(async (req: AuthenticatedRequest, res: Re
   if (!req.tenant?.id) {
     res.status(400).json({
       success: false,
-      error: 'Требуется ID организации',
+      error: 'Требуется организация',
     });
     return;
   }
@@ -262,7 +263,7 @@ export const getPlanUsage = asyncHandler(async (req: AuthenticatedRequest, res: 
   if (!req.tenant?.id) {
     res.status(400).json({
       success: false,
-      error: 'Требуется ID организации',
+      error: 'Требуется организация',
     });
     return;
   }
@@ -282,7 +283,7 @@ export const checkResourceLimit = asyncHandler(async (req: AuthenticatedRequest,
   if (!req.tenant?.id) {
     res.status(400).json({
       success: false,
-      error: 'Требуется ID организации',
+      error: 'Требуется организация',
     });
     return;
   }

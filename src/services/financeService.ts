@@ -297,7 +297,7 @@ export class FinanceService {
     if (!title) throw badRequest('Укажите наименование операции', 'title');
     if (!input.typeCode) throw badRequest('Укажите тип операции', 'typeCode');
     if (!['income', 'expense'].includes(input.direction)) {
-      throw badRequest('Тип движения: income или expense', 'direction');
+      throw badRequest('Тип движения: доход или расход', 'direction');
     }
     const amount = Number(input.amount);
     if (!Number.isFinite(amount) || amount <= 0) {
@@ -329,7 +329,7 @@ export class FinanceService {
 
     const allocation = input.allocation || null;
     if (allocation && !['accrued', 'paid', 'debit', 'credit'].includes(allocation)) {
-      throw badRequest('Некорректное значение allocation', 'allocation');
+      throw badRequest('Некорректное распределение суммы', 'allocation');
     }
     if ((allocation === 'accrued' || allocation === 'paid') && !input.trainerId) {
       throw badRequest('Выберите тренера', 'trainerId');

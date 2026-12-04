@@ -83,22 +83,22 @@ function actorTenantId(actor: ChatActor): string | null {
 export function threadKeyFor(input: EnsureThreadInput, tenantId?: string | null): string {
   switch (input.type) {
     case 'CLIENT_ADMIN':
-      if (!input.clientId) throw badRequest('clientId обязателен');
+      if (!input.clientId) throw badRequest('Укажите клиента');
       return `client_admin:${input.clientId}`;
     case 'CLIENT_TRAINER':
-      if (!input.clientId || !input.trainerId) throw badRequest('clientId и trainerId обязательны');
+      if (!input.clientId || !input.trainerId) throw badRequest('Укажите клиента и тренера');
       return `client_trainer:${input.clientId}:${input.trainerId}`;
     case 'GROUP':
-      if (!input.groupId) throw badRequest('groupId обязателен');
+      if (!input.groupId) throw badRequest('Укажите группу');
       return `group:${input.groupId}`;
     case 'TRAINER_ADMIN':
-      if (!input.trainerId) throw badRequest('trainerId обязателен');
+      if (!input.trainerId) throw badRequest('Укажите тренера');
       return `trainer_admin:${input.trainerId}`;
     case 'TRAINERS':
-      if (!tenantId) throw badRequest('tenantId обязателен для TRAINERS');
+      if (!tenantId) throw badRequest('Для чата тренеров нужна организация');
       return `trainers:${tenantId}`;
     case 'STAFF_TASK':
-      if (!input.staffTaskId) throw badRequest('staffTaskId обязателен');
+      if (!input.staffTaskId) throw badRequest('Укажите задачу');
       return `staff_task:${input.staffTaskId}`;
     case 'PLATFORM_TESTERS':
       return 'platform_testers';
@@ -303,19 +303,19 @@ async function assertCanEnsure(actor: ChatActor, input: EnsureThreadInput): Prom
 
   switch (input.type) {
     case 'CLIENT_ADMIN': {
-      if (!input.clientId) throw badRequest('clientId обязателен');
+      if (!input.clientId) throw badRequest('Укажите клиента');
       if (isAdmin) return;
       if (clientId === input.clientId) return;
       throw forbidden('Нет доступа');
     }
     case 'CLIENT_TRAINER': {
-      if (!input.clientId || !input.trainerId) throw badRequest('clientId и trainerId обязательны');
+      if (!input.clientId || !input.trainerId) throw badRequest('Укажите клиента и тренера');
       if (clientId === input.clientId) return;
       if (isTrainer && school.kind === 'USER' && school.trainerId === input.trainerId) return;
       throw forbidden('Нет доступа');
     }
     case 'GROUP': {
-      if (!input.groupId) throw badRequest('groupId обязателен');
+      if (!input.groupId) throw badRequest('Укажите группу');
       const group = await prisma.group.findFirst({
         where: { id: input.groupId, tenantId: school.tenantId },
       });
@@ -326,7 +326,7 @@ async function assertCanEnsure(actor: ChatActor, input: EnsureThreadInput): Prom
       throw forbidden('Нет доступа');
     }
     case 'TRAINER_ADMIN': {
-      if (!input.trainerId) throw badRequest('trainerId обязателен');
+      if (!input.trainerId) throw badRequest('Укажите тренера');
       if (isAdmin) return;
       if (isTrainer && school.kind === 'USER' && school.trainerId === input.trainerId) return;
       throw forbidden('Нет доступа');
@@ -337,7 +337,7 @@ async function assertCanEnsure(actor: ChatActor, input: EnsureThreadInput): Prom
     }
     case 'STAFF_TASK': {
       if (school.kind !== 'USER' || !input.staffTaskId) {
-        throw badRequest('staffTaskId обязателен');
+        throw badRequest('Укажите задачу');
       }
       const ok = await canAccessStaffTask(school.userId, school.tenantId, input.staffTaskId);
       if (!ok) throw forbidden('Нет доступа к чату задачи');

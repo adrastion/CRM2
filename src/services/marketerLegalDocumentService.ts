@@ -390,7 +390,7 @@ export class MarketerLegalDocumentService {
     }
     const mime = String(file.mimetype || '').toLowerCase();
     if (mime && mime !== 'application/pdf' && !file.originalname.toLowerCase().endsWith('.pdf')) {
-      throw badRequest('Допускаются только PDF-файлы', 'INVALID_MIME');
+      throw badRequest('Допускаются только файлы PDF', 'INVALID_MIME');
     }
 
     const dir = ensureUploadDir('marketer-legal');

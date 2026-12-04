@@ -67,12 +67,12 @@ const StaffWorkspace: React.FC = () => {
     const data = await apiService.listStaffNotes(
       noteFilter === 'ALL' ? undefined : noteFilter
     );
-    setNotes(data);
+    setNotes(Array.isArray(data) ? data : []);
   }, [noteFilter]);
 
   const loadTasks = useCallback(async () => {
     const data = await apiService.listStaffTasks();
-    setTasks(data);
+    setTasks(Array.isArray(data) ? data : []);
   }, []);
 
   const load = useCallback(async () => {

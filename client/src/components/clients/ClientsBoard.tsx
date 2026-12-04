@@ -278,6 +278,7 @@ function ClientRow({
             checked={selected.has(c.id)}
             onClick={(e) => e.stopPropagation()}
             onChange={() => toggleOne(c.id)}
+            inputProps={{ 'aria-label': `Выбрать клиента ${fullName(c)}` }}
             sx={{ p: 0.25, flexShrink: 0 }}
           />
           <Avatar
@@ -323,6 +324,8 @@ function ClientRow({
           <IconButton
             size="small"
             sx={{ color: '#8B93A7', flexShrink: 0 }}
+            aria-label={`Ещё действия: ${fullName(c)}`}
+            title="Ещё действия"
             onClick={(e) => {
               e.stopPropagation();
               openRowMenu(e.currentTarget, c);
@@ -402,6 +405,7 @@ function ClientRow({
         checked={selected.has(c.id)}
         onClick={(e) => e.stopPropagation()}
         onChange={() => toggleOne(c.id)}
+        inputProps={{ 'aria-label': `Выбрать клиента ${fullName(c)}` }}
         sx={{ p: 0.5 }}
       />
 
@@ -562,16 +566,29 @@ function ClientRow({
       </Typography>
 
       <Stack direction="row" spacing={0.25} onClick={(e) => e.stopPropagation()}>
-        <IconButton size="small" sx={{ color: colors.primary }} onClick={() => onEdit(c)}>
+        <IconButton
+          size="small"
+          sx={{ color: colors.primary }}
+          onClick={() => onEdit(c)}
+          aria-label={`Редактировать клиента ${fullName(c)}`}
+          title="Редактировать"
+        >
           <CalendarMonthOutlined fontSize="small" />
         </IconButton>
-        <IconButton size="small" sx={{ color: '#8B93A7' }}>
+        <IconButton
+          size="small"
+          sx={{ color: '#8B93A7' }}
+          aria-label={`Чат с клиентом ${fullName(c)}`}
+          title="Чат"
+        >
           <ChatBubbleOutline fontSize="small" />
         </IconButton>
         <IconButton
           size="small"
           sx={{ color: '#8B93A7' }}
           onClick={(e) => openRowMenu(e.currentTarget, c)}
+          aria-label={`Ещё действия: ${fullName(c)}`}
+          title="Ещё действия"
         >
           <MoreVert fontSize="small" />
         </IconButton>
@@ -700,9 +717,9 @@ const ClientsBoard: React.FC<Props> = ({
     {
       title: 'Всего клиентов',
       value: counts.all,
-      delta: '+12%',
+      delta: null as string | null,
       deltaUp: true,
-      hint: 'за последний месяц',
+      hint: 'в базе школы',
       icon: <PeopleAltOutlined sx={{ fontSize: 20 }} />,
       iconBg: '#EEF4FF',
       iconFg: colors.primary,
@@ -711,7 +728,7 @@ const ClientsBoard: React.FC<Props> = ({
     {
       title: 'Активные',
       value: counts.active,
-      delta: '+8%',
+      delta: null as string | null,
       deltaUp: true,
       hint: 'с действующим абонементом',
       icon: <CheckCircleOutline sx={{ fontSize: 20 }} />,
@@ -722,9 +739,9 @@ const ClientsBoard: React.FC<Props> = ({
     {
       title: 'Пробные занятия',
       value: counts.trial,
-      delta: '+6%',
+      delta: null as string | null,
       deltaUp: true,
-      hint: 'за последний месяц',
+      hint: 'на пробном занятии',
       icon: <PersonOutline sx={{ fontSize: 20 }} />,
       iconBg: '#EDE9FE',
       iconFg: '#7C3AED',
@@ -733,9 +750,9 @@ const ClientsBoard: React.FC<Props> = ({
     {
       title: 'Неактивные',
       value: counts.inactive,
-      delta: '−4%',
+      delta: null as string | null,
       deltaUp: false,
-      hint: 'более 30 дней',
+      hint: 'без действующего абонемента',
       icon: <Close sx={{ fontSize: 18 }} />,
       iconBg: '#FEE2E2',
       iconFg: '#DC2626',
@@ -870,16 +887,18 @@ const ClientsBoard: React.FC<Props> = ({
               {k.value}
             </Typography>
             <Stack direction="row" spacing={0.75} alignItems="center" sx={{ mt: 0.5 }}>
-              <Typography
-                sx={{
-                  fontSize: typography.label,
-                  fontWeight: 800,
-                  color: k.deltaUp ? '#059669' : '#DC2626',
-                }}
-              >
-                {k.deltaUp ? '↑' : '↓'}
-                {k.delta}
-              </Typography>
+              {k.delta != null ? (
+                <Typography
+                  sx={{
+                    fontSize: typography.label,
+                    fontWeight: 800,
+                    color: k.deltaUp ? '#059669' : '#DC2626',
+                  }}
+                >
+                  {k.deltaUp ? '↑' : '↓'}
+                  {k.delta}
+                </Typography>
+              ) : null}
               <Typography sx={{ fontSize: typography.label, fontWeight: 600, color: '#8B93A7' }}>{k.hint}</Typography>
             </Stack>
           </Box>
@@ -1038,10 +1057,20 @@ const ClientsBoard: React.FC<Props> = ({
           })}
         </Stack>
         <Stack direction="row" spacing={0.75} alignItems="center">
-          <IconButton size="small" sx={{ border: '1px solid #EEF1F6', borderRadius: '8px', color: colors.primary }}>
+          <IconButton
+            size="small"
+            sx={{ border: '1px solid #EEF1F6', borderRadius: '8px', color: colors.primary }}
+            aria-label="Вид списком"
+            title="Вид списком"
+          >
             <ViewListOutlined fontSize="small" />
           </IconButton>
-          <IconButton size="small" sx={{ border: '1px solid #EEF1F6', borderRadius: '8px', color: '#8B93A7' }}>
+          <IconButton
+            size="small"
+            sx={{ border: '1px solid #EEF1F6', borderRadius: '8px', color: '#8B93A7' }}
+            aria-label="Вид плиткой"
+            title="Вид плиткой"
+          >
             <GridViewOutlined fontSize="small" />
           </IconButton>
           {onExport && (
@@ -1054,7 +1083,12 @@ const ClientsBoard: React.FC<Props> = ({
               Экспорт
             </Button>
           )}
-          <IconButton size="small" sx={{ color: '#8B93A7' }}>
+          <IconButton
+            size="small"
+            sx={{ color: '#8B93A7' }}
+            aria-label="Настройки таблицы"
+            title="Настройки таблицы"
+          >
             <SettingsOutlined fontSize="small" />
           </IconButton>
         </Stack>
@@ -1075,7 +1109,13 @@ const ClientsBoard: React.FC<Props> = ({
             alignItems: 'center',
           }}
         >
-          <Checkbox size="small" checked={allSelected} onChange={toggleAll} sx={{ p: 0.5 }} />
+          <Checkbox
+            size="small"
+            checked={allSelected}
+            onChange={toggleAll}
+            inputProps={{ 'aria-label': 'Выбрать всех клиентов' }}
+            sx={{ p: 0.5 }}
+          />
           {[
             'Клиент',
             'Контакты',

@@ -72,26 +72,102 @@ export const getDashboardStats = async (req: AuthenticatedRequest, res: Response
         : prisma.client.count({
             where: { tenantId, isActive: true }
           }),
-      // Active clients - для тренера только активные клиенты его групп
-      trainer && trainerGroupIds.length > 0
-        ? prisma.client.count({
+      // Активные = с действующим абонементом / групповым биллингом / активным зачислением
+      // (как membershipCategory === 'active' на /clients; пробные не считаются)
+      (() => {
+        const now = new Date();
+        const activeWhere: any = {
+          tenantId,
+          isActive: true,
+          // не пробные
+          NOT: {
+            groupMemberships: { some: { isActive: true, isTrial: true } },
+          },
+          OR: [
+            {
+              clientMemberships: {
+                some: {
+                  isActive: true,
+                  OR: [{ endDate: null }, { endDate: { gte: now } }],
+                },
+              },
+            },
+            {
+              groupMemberships: {
+                some: {
+                  isActive: true,
+                  isTrial: false,
+                  group: {
+                    OR: [
+                      {
+                        membershipPlans: {
+                          some: { membership: { category: 'GROUP', isActive: true } },
+                        },
+                      },
+                      { isMonthlyPayment: true },
+                    ],
+                  },
+                },
+              },
+            },
+            {
+              athleteStatus: 'active',
+              groupMemberships: {
+                some: { isActive: true, isTrial: false },
+              },
+            },
+          ],
+        };
+        if (trainer && trainerGroupIds.length > 0) {
+          return prisma.client.count({
             where: {
               tenantId,
               isActive: true,
+              NOT: {
+                groupMemberships: { some: { isActive: true, isTrial: true } },
+              },
               groupMemberships: {
                 some: {
                   groupId: { in: trainerGroupIds },
-                  isActive: true
-                }
-              }
-            }
-          })
-        : prisma.client.count({
-            where: {
-              tenantId,
-              isActive: true
-            }
-          }),
+                  isActive: true,
+                  isTrial: false,
+                },
+              },
+              OR: [
+                {
+                  clientMemberships: {
+                    some: {
+                      isActive: true,
+                      OR: [{ endDate: null }, { endDate: { gte: now } }],
+                    },
+                  },
+                },
+                {
+                  groupMemberships: {
+                    some: {
+                      groupId: { in: trainerGroupIds },
+                      isActive: true,
+                      isTrial: false,
+                      group: {
+                        OR: [
+                          {
+                            membershipPlans: {
+                              some: { membership: { category: 'GROUP', isActive: true } },
+                            },
+                          },
+                          { isMonthlyPayment: true },
+                        ],
+                      },
+                    },
+                  },
+                },
+                { athleteStatus: 'active' },
+              ],
+            },
+          });
+        }
+        return prisma.client.count({ where: activeWhere });
+      })(),
       // Total trainers - для тренера не показываем
       req.user?.role === 'TRAINER' 
         ? Promise.resolve(0)
@@ -811,6 +887,7 @@ export const getUpcomingTrainings = async (req: AuthenticatedRequest, res: Respo
     const trainings = await prisma.training.findMany({
       where: {
         tenantId,
+        isCancelled: false,
         ...(trainerScopeOr ? { OR: trainerScopeOr } : {}),
         startTime: {
           gte: now,

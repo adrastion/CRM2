@@ -18,6 +18,7 @@ import {
   correctMembershipAccrual,
 } from '../controllers/financeController';
 import {
+import { toUserFacingError } from '../utils/userFacingError';
   listPaymentMethods,
   createPaymentMethod,
   updatePaymentMethod,
@@ -61,7 +62,7 @@ router.post(
   (req, res, next) => {
     paymentQrUpload.single('qr')(req, res, (err) => {
       if (err) {
-        res.status(400).json({ success: false, error: err.message || 'Ошибка загрузки' });
+        res.status(400).json({ success: false, error: toUserFacingError(err, 'Ошибка загрузки') });
         return;
       }
       next();
@@ -75,7 +76,7 @@ router.put(
   (req, res, next) => {
     paymentQrUpload.single('qr')(req, res, (err) => {
       if (err) {
-        res.status(400).json({ success: false, error: err.message || 'Ошибка загрузки' });
+        res.status(400).json({ success: false, error: toUserFacingError(err, 'Ошибка загрузки') });
         return;
       }
       next();

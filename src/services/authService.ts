@@ -210,7 +210,7 @@ export class AuthService {
 
     if (matched.length > 1) {
       throw new Error(
-        'Несколько школ с этим email. Войдите через единую авторизацию на странице /auth'
+        'Несколько школ с этим адресом электронной почты. Войдите через единую авторизацию'
       );
     }
 
@@ -288,7 +288,7 @@ export class AuthService {
     // Generate JWT token for promo code admin
     const jwtSecret = process.env.JWT_SECRET;
     if (!jwtSecret) {
-      throw new Error('JWT_SECRET не настроен');
+      throw new Error('Ошибка настройки сервера авторизации');
     }
     
     const token = jwt.sign(
@@ -356,7 +356,7 @@ export class AuthService {
     // Generate JWT token for marketer
     const jwtSecret = process.env.JWT_SECRET;
     if (!jwtSecret) {
-      throw new Error('JWT_SECRET не настроен');
+      throw new Error('Ошибка настройки сервера авторизации');
     }
     const expiresIn = process.env.JWT_EXPIRES_IN || '7d';
     const authSession = await createAuthSession({
@@ -466,7 +466,7 @@ export class AuthService {
       }
       const jwtSecret = process.env.JWT_SECRET;
       if (!jwtSecret) {
-        throw new Error('JWT_SECRET не настроен');
+        throw new Error('Ошибка настройки сервера авторизации');
       }
       const expiresIn = process.env.JWT_EXPIRES_IN || '7d';
       const authSession = await createAuthSession({
@@ -516,7 +516,7 @@ export class AuthService {
       }
       const jwtSecret = process.env.JWT_SECRET;
       if (!jwtSecret) {
-        throw new Error('JWT_SECRET не настроен');
+        throw new Error('Ошибка настройки сервера авторизации');
       }
       const token = jwt.sign(
         {
@@ -565,7 +565,7 @@ export class AuthService {
     profileMeta?: string | Record<string, unknown> | null;
   }) {
     if (data.role !== 'ADMIN' && data.role !== 'TRAINER' && data.role !== 'PROMOTER') {
-      throw new Error('Роль должна быть ADMIN, TRAINER или PROMOTER');
+      throw new Error('Роль должна быть: администратор, тренер или промоутер');
     }
 
     await assertStaffRoleWithinLimit(data.tenantId, data.role);
@@ -578,7 +578,7 @@ export class AuthService {
     });
 
     if (existingUser) {
-      throw new Error('Email уже зарегистрирован');
+      throw new Error('Электронная почта уже зарегистрирована');
     }
 
     // Hash password
@@ -693,7 +693,7 @@ export class AuthService {
     });
 
     if (existingUser) {
-      throw new Error('Email уже используется');
+      throw new Error('Электронная почта уже используется');
     }
 
     // Update email — сбрасываем подтверждение
@@ -702,7 +702,7 @@ export class AuthService {
       data: { email: newEmail.toLowerCase(), emailVerified: false }
     });
 
-    return { message: 'Email успешно изменён', email: newEmail.toLowerCase() };
+    return { message: 'Электронная почта успешно изменена', email: newEmail.toLowerCase() };
   }
 
   /**
@@ -930,7 +930,7 @@ export class AuthService {
       });
 
       if (existingUser) {
-        throw new Error('Email уже зарегистрирован');
+        throw new Error('Электронная почта уже зарегистрирована');
       }
       updateData.email = normalizedEmail;
     }

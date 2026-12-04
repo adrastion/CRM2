@@ -54,7 +54,7 @@ export class MobileApkService {
       } catch {
         /* ignore */
       }
-      throw badRequest('Допускаются только файлы .apk');
+      throw badRequest('Допускаются только установочные файлы Android (.apk)');
     }
 
     ensureUploadDir(REL_DIR);
@@ -81,7 +81,7 @@ export class MobileApkService {
 
   static async updateLabel(label: string | null) {
     const settings = await ensureSettings();
-    if (!settings.mobileApkPath) throw notFound('APK ещё не загружен');
+    if (!settings.mobileApkPath) throw notFound('Файл приложения ещё не загружен');
     const updated = (await prisma.superAdminSettings.update({
       where: { id: settings.id },
       data: {
@@ -110,9 +110,9 @@ export class MobileApkService {
   /** Только для SA-скачивания; публичных маршрутов нет. */
   static async resolveForDownload() {
     const settings = await ensureSettings();
-    if (!settings.mobileApkPath) throw notFound('APK не загружен');
+    if (!settings.mobileApkPath) throw notFound('Файл приложения не загружен');
     const abs = absoluteUploadPath(settings.mobileApkPath);
-    if (!fs.existsSync(abs)) throw notFound('Файл APK отсутствует на диске');
+    if (!fs.existsSync(abs)) throw notFound('Установочный файл приложения отсутствует на диске');
     return {
       abs,
       fileName: settings.mobileApkOriginalName || 'profsport.apk',

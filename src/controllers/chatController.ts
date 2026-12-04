@@ -41,7 +41,7 @@ const VALID_TYPES = new Set<string>([
 function parseEnsureBody(body: any): EnsureThreadInput {
   const type = String(body?.type || '');
   if (!VALID_TYPES.has(type)) {
-    throw badRequest('Некорректный type');
+    throw badRequest('Некорректный тип');
   }
   return {
     type: type as ChatThreadType,

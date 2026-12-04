@@ -103,7 +103,7 @@ export const createMarketer = asyncHandler(async (req: AuthenticatedRequest, res
     .trim()
     .toLowerCase();
   if (!name?.trim() || !normalizedEmail || !password) {
-    res.status(400).json({ success: false, error: 'Укажите имя, email и пароль' });
+    res.status(400).json({ success: false, error: 'Укажите имя, электронную почту и пароль' });
     return;
   }
   const marketerType = ['MARKETER', 'MEDIA_PARTNER'].includes(String(type))
@@ -112,7 +112,7 @@ export const createMarketer = asyncHandler(async (req: AuthenticatedRequest, res
 
   const existing = await prisma.marketer.findUnique({ where: { email: normalizedEmail } });
   if (existing) {
-    res.status(400).json({ success: false, error: 'Маркетолог с таким email уже существует' });
+    res.status(400).json({ success: false, error: 'Маркетолог с таким адресом электронной почты уже существует' });
     return;
   }
 
@@ -159,7 +159,7 @@ export const updateMarketer = asyncHandler(async (req: AuthenticatedRequest, res
     if (normalizedEmail !== existing.email) {
       const emailExists = await prisma.marketer.findUnique({ where: { email: normalizedEmail } });
       if (emailExists) {
-        res.status(400).json({ success: false, error: 'Маркетолог с таким email уже существует' });
+        res.status(400).json({ success: false, error: 'Маркетолог с таким адресом электронной почты уже существует' });
         return;
       }
       updateData.email = normalizedEmail;
@@ -276,13 +276,13 @@ export const registerMarketer = asyncHandler(async (req: Request, res: Response<
     .trim()
     .toLowerCase();
   if (!name?.trim() || !normalizedEmail || !password || String(password).length < 6) {
-    res.status(400).json({ success: false, error: 'Укажите имя, email и пароль (мин. 6 символов)' });
+    res.status(400).json({ success: false, error: 'Укажите имя, электронную почту и пароль (мин. 6 символов)' });
     return;
   }
   const marketerType = String(type) === 'MEDIA_PARTNER' ? 'MEDIA_PARTNER' : 'MARKETER';
   const existing = await prisma.marketer.findUnique({ where: { email: normalizedEmail } });
   if (existing) {
-    res.status(400).json({ success: false, error: 'Маркетолог с таким email уже существует' });
+    res.status(400).json({ success: false, error: 'Маркетолог с таким адресом электронной почты уже существует' });
     return;
   }
 
@@ -333,7 +333,7 @@ export const registerMarketer = asyncHandler(async (req: Request, res: Response<
 
   const jwtSecret = process.env.JWT_SECRET;
   if (!jwtSecret) {
-    res.status(500).json({ success: false, error: 'JWT_SECRET не настроен' });
+    res.status(500).json({ success: false, error: 'Ошибка настройки сервера авторизации' });
     return;
   }
   const token = jwt.sign(

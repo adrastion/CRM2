@@ -242,7 +242,7 @@ async function assertValidSeniorTrainer(
     },
   });
   if (!trainer) {
-    throw new Error('SENIOR_TRAINER_NOT_FOUND');
+    throw new Error('Старший тренер филиала не найден');
   }
   return trainer.id;
 }

@@ -243,7 +243,7 @@ const Auth: React.FC = () => {
   const ensureIdentified = async () => {
     const raw = contact.trim();
     if (!raw) {
-      setErrors({ contact: 'Введите номер телефона или email' });
+      setErrors({ contact: 'Введите номер телефона или электронную почту' });
       return null;
     }
     const identified = await apiService.identify(raw);
@@ -371,7 +371,7 @@ const Auth: React.FC = () => {
 
     const raw = contact.trim();
     if (!raw) {
-      setErrors({ contact: 'Введите номер телефона или email' });
+      setErrors({ contact: 'Введите номер телефона или электронную почту' });
       return;
     }
 
@@ -571,7 +571,7 @@ const Auth: React.FC = () => {
       const result = await apiService.requestPasswordReset(value);
       setForgotNotice(
         result?.message ||
-          'Если аккаунт с этим email существует, мы отправили код на почту'
+          'Если аккаунт с этим адресом существует, мы отправили код на почту'
       );
       goToStep('forgot_code');
     } catch (err) {
@@ -1221,7 +1221,7 @@ const Auth: React.FC = () => {
   const forgotEmailStep = (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: { xs: 2.5, md: 3 } }}>
       <Typography sx={{ color: colors.textMuted, fontSize: typography.label, textAlign: 'center' }}>
-        Укажите email аккаунта — мы отправим код для сброса пароля
+        Укажите электронную почту аккаунта — мы отправим код для сброса пароля
       </Typography>
       <PillField
         name="forgotEmail"

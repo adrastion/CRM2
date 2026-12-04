@@ -285,6 +285,7 @@ const Dashboard: React.FC = () => {
       show: boolean;
       trend?: number | null;
       sparkColor: string;
+      caption?: string;
     }> = [
       {
         label: 'Всего клиентов',
@@ -301,6 +302,7 @@ const Dashboard: React.FC = () => {
         show: true,
         trend: null,
         sparkColor: SPARK_COLORS.active,
+        caption: 'с действующим абонементом',
       },
       {
         label: 'Тренеры',
@@ -889,6 +891,7 @@ const Dashboard: React.FC = () => {
               trendLabel="за 7 дней"
               sparkline
               sparkColor={card.sparkColor}
+              caption={card.caption}
             />
           ))}
         </Box>

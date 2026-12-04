@@ -501,6 +501,12 @@ export const updateGroup = async (req: AuthenticatedRequest, res: Response) => {
     // Удаляем поле createPaymentsImmediately, так как оно используется только на фронтенде
     delete updateData.createPaymentsImmediately;
 
+    const scheduleChanged = updateData.schedule !== undefined;
+    const trainerChanged =
+      updateData.trainerId !== undefined && updateData.trainerId !== group.trainerId;
+    const branchChanged =
+      updateData.branchId !== undefined && updateData.branchId !== group.branchId;
+
     const updatedGroup = await prisma.group.update({
       where: { id },
       data: updateData,
@@ -513,6 +519,30 @@ export const updateGroup = async (req: AuthenticatedRequest, res: Response) => {
         }
       }
     });
+
+    // Синхронизация будущих регулярных тренировок при смене расписания / тренера / филиала
+    if (
+      req.tenant?.id &&
+      (scheduleChanged || trainerChanged || branchChanged) &&
+      updatedGroup.trainerId &&
+      updatedGroup.branchId
+    ) {
+      try {
+        const { syncFutureGroupTrainings } = await import(
+          '../services/repairRecurringTrainingsService'
+        );
+        await syncFutureGroupTrainings({
+          tenantId: req.tenant.id,
+          groupId: id,
+          trainerId: updatedGroup.trainerId,
+          branchId: updatedGroup.branchId,
+          schedule: updatedGroup.schedule,
+          titleHint: updatedGroup.name,
+        });
+      } catch (syncErr) {
+        console.error('Group trainings sync after update failed:', syncErr);
+      }
+    }
 
     // Парсим schedule обратно в массив для ответа
     if (updatedGroup.schedule) {
@@ -611,7 +641,7 @@ export const addClientToGroup = async (req: AuthenticatedRequest, res: Response)
     if (!clientId) {
       res.status(400).json({
         success: false,
-        error: 'Требуется ID клиента'
+        error: 'Требуется клиент'
       });
       return;
     }
@@ -654,8 +684,24 @@ export const addClientToGroup = async (req: AuthenticatedRequest, res: Response)
 
     let effectiveFromDate: Date | null = null;
     if (billingEffectiveFrom) {
-      const d = new Date(billingEffectiveFrom);
-      if (!Number.isNaN(d.getTime())) effectiveFromDate = d;
+      // YYYY-MM-DD → полдень локально (без UTC-сдвига на предыдущий день)
+      const m = String(billingEffectiveFrom)
+        .trim()
+        .match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (m) {
+        effectiveFromDate = new Date(
+          Number(m[1]),
+          Number(m[2]) - 1,
+          Number(m[3]),
+          12,
+          0,
+          0,
+          0
+        );
+      } else {
+        const d = new Date(billingEffectiveFrom);
+        if (!Number.isNaN(d.getTime())) effectiveFromDate = d;
+      }
     }
     if (plan && !effectiveFromDate) {
       // По умолчанию — начало текущего месяца (закрытие кассового разрыва)

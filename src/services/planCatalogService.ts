@@ -74,7 +74,7 @@ function fromLimit(value: unknown, field: string): number | null {
   }
   const n = Number(value);
   if (!Number.isFinite(n) || !Number.isInteger(n) || n < 0) {
-    throw badRequest(`Лимит «${field}» должен быть целым числом ≥ 0 или «unlimited»`, field);
+    throw badRequest(`Лимит «${field}» должен быть целым числом ≥ 0 или «без ограничений»`, field);
   }
   return n;
 }
@@ -337,7 +337,7 @@ export class PlanCatalogService {
    */
   private static async assertArchivable(code: string): Promise<void> {
     if (code === 'FREE') {
-      throw badRequest('Базовый тариф FREE нельзя архивировать', 'code');
+      throw badRequest('Базовый бесплатный тариф нельзя архивировать', 'code');
     }
 
     const inUse = await this.countActiveSubscriptions(code);

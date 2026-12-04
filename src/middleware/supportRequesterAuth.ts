@@ -38,7 +38,7 @@ export const authenticateSupportRequester = asyncHandler(async (req: any, res: R
   const token = authHeader.substring(7);
   const secret = process.env.JWT_SECRET;
   if (!secret) {
-    res.status(500).json({ success: false, error: 'JWT секрет не настроен' });
+    res.status(500).json({ success: false, error: 'Ошибка настройки сервера авторизации' });
     return;
   }
   let decoded: AnyJwt;
@@ -50,7 +50,7 @@ export const authenticateSupportRequester = asyncHandler(async (req: any, res: R
   }
 
   if (decoded.type === 'SUPER_ADMIN') {
-    res.status(403).json({ success: false, error: 'Супер-администратор не может использовать API заявителя поддержки' });
+    res.status(403).json({ success: false, error: 'Супер-администратор не может обращаться в поддержку от имени заявителя' });
     return;
   }
 

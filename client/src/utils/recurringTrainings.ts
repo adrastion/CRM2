@@ -82,15 +82,20 @@ export async function fetchTrainingSeries(params: {
     page += 1;
   } while (page <= totalPages && page <= 40);
 
-  return collected.filter(
-    (t) =>
-      t.title === params.title &&
-      (t.groupId || null) === (params.groupId || null) &&
+  // После смены тренера/филиала у группы старые слоты могут ещё иметь прежние id —
+  // для серии с groupId достаточно title + groupId + isRecurring.
+  return collected.filter((t) => {
+    if (!t.isRecurring || t.isCancelled) return false;
+    if (t.title !== params.title) return false;
+    if (params.groupId) {
+      return (t.groupId || null) === params.groupId;
+    }
+    return (
+      (t.groupId || null) === null &&
       t.trainerId === params.trainerId &&
-      t.branchId === params.branchId &&
-      t.isRecurring &&
-      !t.isCancelled
-  );
+      t.branchId === params.branchId
+    );
+  });
 }
 
 /** Batch-создание с чанками по 50 (лимит API). */

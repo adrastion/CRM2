@@ -35,14 +35,39 @@ export const authenticate = async (
     if (!process.env.JWT_SECRET) {
       res.status(500).json({
         success: false,
-        error: 'JWT секрет не настроен'
+        error: 'Ошибка настройки сервера авторизации'
       });
       return;
     }
 
     // Verify JWT token
-    const decoded = jwt.verify(token, process.env.JWT_SECRET) as JWTPayload;
-    
+    const decoded = jwt.verify(token, process.env.JWT_SECRET) as JWTPayload & {
+      type?: string;
+    };
+
+    // Cookie может содержать JWT клиента/родителя/SA и т.п. — у них нет userId сотрудника
+    // или type указывает на другой тип аккаунта. Не ходим в Prisma с id: undefined.
+    const tokenType = decoded.type;
+    if (
+      tokenType &&
+      tokenType !== 'TENANT_USER' &&
+      tokenType !== 'USER'
+    ) {
+      res.status(401).json({
+        success: false,
+        error: 'Требуется вход сотрудника школы',
+      });
+      return;
+    }
+
+    if (!decoded.userId || typeof decoded.userId !== 'string') {
+      res.status(401).json({
+        success: false,
+        error: 'Недействительный токен',
+      });
+      return;
+    }
+
     // Get user from database
     const user = await prisma.user.findUnique({
       where: { id: decoded.userId },

@@ -17,7 +17,7 @@ export const getVapidKey = async (req: AuthenticatedRequest, res: Response) => {
     if (!publicKey) {
       return res.status(503).json({
         success: false,
-        error: 'Push-уведомления не настроены'
+        error: 'Всплывающие уведомления не настроены'
       });
     }
 
@@ -29,7 +29,7 @@ export const getVapidKey = async (req: AuthenticatedRequest, res: Response) => {
     console.error('Get VAPID key error:', error);
     return res.status(500).json({
       success: false,
-      error: 'Не удалось получить VAPID-ключ'
+      error: 'Не удалось получить ключ для уведомлений'
     });
   }
 };
@@ -71,13 +71,13 @@ export const subscribeToPush = async (req: AuthenticatedRequest, res: Response) 
 
     return res.json({
       success: true,
-      message: 'Подписка на push-уведомления оформлена'
+      message: 'Подписка на уведомления оформлена'
     });
   } catch (error) {
     console.error('Subscribe to push error:', error);
     return res.status(500).json({
       success: false,
-      error: 'Не удалось подписаться на push-уведомления'
+      error: 'Не удалось подписаться на уведомления'
     });
   }
 };
@@ -101,7 +101,7 @@ export const unsubscribeFromPush = async (req: AuthenticatedRequest, res: Respon
     if (!endpoint) {
       return res.status(400).json({
         success: false,
-        error: 'Требуется endpoint'
+        error: 'Не указан адрес подписки на уведомления'
       });
     }
 
@@ -109,13 +109,13 @@ export const unsubscribeFromPush = async (req: AuthenticatedRequest, res: Respon
 
     return res.json({
       success: true,
-      message: 'Подписка на push-уведомления отменена'
+      message: 'Подписка на уведомления отменена'
     });
   } catch (error) {
     console.error('Unsubscribe from push error:', error);
     return res.status(500).json({
       success: false,
-      error: 'Не удалось отписаться от push-уведомлений'
+      error: 'Не удалось отписаться от уведомлений'
     });
   }
 };
